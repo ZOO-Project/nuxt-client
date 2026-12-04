@@ -61,6 +61,7 @@
     "next-auth": "$next-auth",
     "@swagger-api/apidom-reference": {
       "minimatch": "^11.0.1"
-    }
+    },
+    "tar": "8.0.0"
   }
 }
