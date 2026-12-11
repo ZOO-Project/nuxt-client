@@ -67,6 +67,20 @@ export function processDescription(process: any): string {
   return cleanDescription(process?.description) || cleanDescription(metadataValue(process?.metadata, 'description'))
 }
 
+export type ProcessChip = { label: string; icon?: string; outline?: boolean }
+
+/** Version, execution modes and keywords of a process, as short chips. */
+export function processChips(process: any, t: (key: string) => string): ProcessChip[] {
+  const list: ProcessChip[] = []
+  if (process?.version) list.push({ label: `v${process.version}` })
+  const modes: unknown[] = Array.isArray(process?.jobControlOptions) ? process.jobControlOptions : []
+  if (modes.includes('sync-execute')) list.push({ label: t('Synchronous'), icon: 'bolt' })
+  if (modes.includes('async-execute')) list.push({ label: t('Asynchronous'), icon: 'schedule' })
+  if (modes.includes('dismiss')) list.push({ label: t('Dismissible'), icon: 'cancel' })
+  for (const keyword of Array.isArray(process?.keywords) ? process.keywords : []) list.push({ label: `#${keyword}`, outline: true })
+  return list
+}
+
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 const field = (value: any, key: string): unknown => value?.[key] ?? value?.[`s:${key}`] ?? value?.[`schema:${key}`]
 

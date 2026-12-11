@@ -52,6 +52,10 @@
   the server writes for untitled inputs are hidden, and long descriptions stay on four lines
   in the list. New `components/processes/ProcessPreview.vue`, `MetadataValue.vue` and
   `composables/utils/processMetadata.ts` (unit tested).
+- Process page: the metadata use the new display of the processes list (provenance line,
+  **All metadata** with every field, schema.org metadata and full JSON) instead of the old
+  *Additional Metadata* block. The panel is a shared component,
+  `components/processes/ProcessMetadataPanel.vue`.
 
 ### Security
 - Dependencies: `npm audit` went from 80 findings (11 critical, 36 high) to 8 moderate ones that

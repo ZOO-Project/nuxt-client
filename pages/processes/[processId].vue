@@ -12,6 +12,8 @@ import { copyToClipboard } from 'quasar'
 import { normalizeStatus, isTerminalStatus } from '~/composables/utils/jobs'
 import { errorSummary } from '~/composables/utils/ogcError'
 import { randomId } from '~/composables/utils/ids'
+import ProcessMetadataPanel from '~/components/processes/ProcessMetadataPanel.vue'
+import { processChips, processDescription } from '~/composables/utils/processMetadata'
  
  
 const {
@@ -23,6 +25,9 @@ const config = useRuntimeConfig()
 const { buildOgcApiUrl, getRequestHeaders, apiFetch } = useOgcApiServer()
  
 const data = ref(null)
+// Header of the page: description and chips (version, execution modes, keywords).
+const headerDescription = computed(() => processDescription(data.value))
+const headerChips = computed(() => processChips(data.value, t))
 const inputValues = ref<Record<string, Array<{ mode: 'value' | 'href', value: string, href: string }>>>({})
 const outputValues = ref<Record<string, any>>({})
 const response = ref(null)
@@ -493,67 +498,6 @@ watch(
   },
   { immediate: true }
 )
-
-const iconMap: Record<string, string> = {
-  softwareVersion: "apps",
-  author: "person",
-  contributor: "group",
-  organization: "business",
-  license: "description",
-  keywords: "tag",
-  address: 'place',
-  codeRepository: "cloud_upload",
-};
-
-const SCHEMA_INTERNAL_KEYS = ['class', '@context', '@type'];
-
-// Convert URL - softwareVersion
-const extractMetaType = (role: string) => {
-  if (!role) return '';
-  return role.split("/").pop(); 
-};
-
-const isUrl = (value) => {
-  if (typeof value !== "string") return false;
-  return value.startsWith("http://") || value.startsWith("https://");
-};
-
-const openSchema = (url) => {
-  window.open(url, "_blank");
-};
-
-const normalizeType = (type: string) => {
-  if (!type) return null;
-
-  // Remove namespace prefix 
-  if (type.includes(':')) {
-    return type.split(':')[1];
-  }
-
-  return type;
-};
-
-const getEntityType = (value: any) => {
-  const type = value?.['@type'];
-  return type ? normalizeType(type) : null;
-};
-
-const getEntitySchemaUrl = (value: any) => {
-  const type = normalizeType(value?.['@type']);
-  return type ? `https://schema.org/${type}` : null;
-};
-
-const getRenderableFields = (value: any) => {
-  if (!value || typeof value !== 'object') return []
-  return Object.entries(value).filter(
-    ([key]) => !SCHEMA_INTERNAL_KEYS.includes(key)
-  )
-}
-
-const prettyAddressKey = (key: string) => {
-  if (key === 's:addressCountry' || key === 'addressCountry') return 'Country'
-  return key
-}
 
  
 onMounted(async () => {
@@ -1672,192 +1616,15 @@ function getFormatAndRef(input) {
         <div class="text-h3 text-weight-bold text-primary q-mb-sm">
           {{ data.id }}
         </div>
-        <div class="text-subtitle1 text-grey-7">
-          {{ data.description }}
+        <div v-if="headerDescription" class="text-subtitle1 text-grey-7">
+          {{ headerDescription }}
         </div>
-        <q-card class="q-pa-md rounded-borders bg-grey-1">
-
-          <div class="row q-mb-sm">
-            <div class="col-3 text-weight-bold text-grey-7">{{ t('Software Version') }}</div>
-            <div class="col">
-              {{ data.version || '—' }}
-            </div>
-          </div>
-
-          <div class="row q-mb-sm">
-            <div class="col-3 text-weight-bold text-grey-7">{{ t('Keywords') }}</div>
-            <div class="col">
-              <span v-if="data.keywords?.length">
-                {{ data.keywords.join(', ') }}
-              </span>
-              <span v-else>—</span>
-            </div>
-          </div>
-
-          <q-expansion-item
-            expand-separator
-            icon="info"
-            :label="t('Additional Metadata')"
-            dense
-            dense-toggle
-            class="rounded-borders bg-white q-mt-md shadow-1"
-            >
-            <q-card-section>
-
-              <div v-if="data.metadata?.length">
-
-                <div
-                  v-for="(md, i) in data.metadata"
-                  :key="i"
-                  class="q-py-sm q-mb-sm border-bottom"
-                  style="border-bottom: 1px solid #eee;"
-                >
-
-              <div class="row items-center q-mb-xs">
-
-                <!-- ICON (left side, decorative only) -->
-                <q-icon
-                  :name="iconMap[extractMetaType(md.role)] || 'info'"
-                  size="18px"
-                  class="text-primary q-mr-sm"
-                />
-
-                <!-- LABEL (clickable - schema.org page) -->
-                  <div
-                    class="text-weight-bold text-primary"
-                    :class="{ 'cursor-pointer': md.role }"
-                    @click="md.role && openSchema(md.role)"
-                  >
-                  {{ md.role ? extractMetaType(md.role) : md.title }}
-                </div>
-
-              </div>
-                <!--title-only metadata -->
-                <div v-if="md.title && !md.value" class="q-mt-xs text-grey-8">
-                  {{ md.title }}
-                </div>
-
-                      <!-- Simple string value -->
-                      <div v-else-if="typeof md.value === 'string'" class="q-mt-xs text-grey-8 long-text">
-                        <template v-if="isUrl(md.value)">
-                          <a :href="md.value" target="_blank" class="text-primary">
-                            {{ md.value }}
-                          </a>
-                        </template>
-                        <template v-else>
-                          {{ md.value }}
-                        </template>
-                      </div>
-
-                      <!-- Object value -->
-                      <div v-else-if="typeof md.value === 'object'" class="q-mt-xs">
-
-                        <!-- ENTITY TYPE -->
-                        <div
-                          v-if="getEntityType(md.value)"
-                          class="text-caption text-primary cursor-pointer q-mb-xs"
-                          @click="openSchema(getEntitySchemaUrl(md.value))"
-                        >
-                          {{ getEntityType(md.value) }}
-                        </div>
-
-
-
-                        <!-- ENTITY FIELDS -->
-                          <div
-                            v-for="([key, v], i) in getRenderableFields(md.value)"
-                            :key="i"
-                            class="q-mb-xs text-grey-8"
-                          >
-
-                        <template v-if="key === 'address' && typeof v === 'object'">
-                          <div class="q-mt-sm">
-                            <strong>
-                              <q-icon name="place" size="14px" class="q-mr-xs text-primary" />
-                              address:
-                            </strong>
-
-                            <div class="q-ml-lg q-mt-xs">
-                              <div
-                                v-for="([addrKey, addrVal], i) in getRenderableFields(v)"
-                                :key="i"
-                                class="q-mb-xs"
-                              >
-                                <strong>{{ prettyAddressKey(addrKey) }}:</strong>
-                                <span class="q-ml-xs">{{ addrVal }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </template>
-
-                          
-                        <template v-else>
-                          <strong class="q-mr-xs">{{ key }}:</strong>
-
-                          <!--  If nested object -->
-                          <template v-if="typeof v === 'object'">
-                            <div class="q-ml-md q-mt-xs">
-
-                              <div
-                                v-if="getEntityType(v)"
-                                class="text-caption text-primary cursor-pointer q-mb-xs"
-                                @click="openSchema(getEntitySchemaUrl(v))"
-                              >
-                                {{ getEntityType(v) }}
-                              </div>
-
-                              <div
-                                v-for="([nestedKey, nestedVal], j) in getRenderableFields(v)"
-                                :key="j"
-                                class="q-mb-xs"
-                              >
-                                <strong>{{ normalizeType(nestedKey) }}:</strong>
-
-                                <span class="q-ml-xs">
-                                  <template v-if="isUrl(nestedVal)">
-                                    <a :href="nestedVal" target="_blank" class="text-primary">
-                                      {{ nestedVal }}
-                                    </a>
-                                  </template>
-                                  <template v-else>
-                                    {{ nestedVal }}
-                                  </template>
-                                </span>
-
-                              </div>
-                            </div>
-                          </template>
-
-                          <!-- If string -->
-                          <template v-else>
-                            <span class="long-text">
-                              <template v-if="isUrl(v)">
-                                <a :href="v" target="_blank" class="text-primary">
-                                  {{ v }}
-                                </a>
-                              </template>
-                              <template v-else>
-                                {{ v }}
-                              </template>
-                            </span>
-                          </template>
-                        </template>
-                        </div>
-
-                      </div>                 
-
-                </div>
-
-              </div>
-
-              <div v-else class="text-grey-6">
-                —
-              </div>
-
-            </q-card-section>
-          </q-expansion-item>
-
-        </q-card>
+        <div v-if="headerChips.length" class="process-header__chips q-mt-sm q-mb-md">
+          <q-chip v-for="chip in headerChips" :key="chip.label" dense square :outline="chip.outline" :icon="chip.icon" class="q-ml-none">
+            {{ chip.label }}
+          </q-chip>
+        </div>
+        <ProcessMetadataPanel :source="data" />
 
         <q-separator class="q-mt-md" />
       </div>
@@ -2474,9 +2241,10 @@ function getFormatAndRef(input) {
 </template>
 
 <style scoped>
-.long-text {
-  word-break: break-all;
-  overflow-wrap: anywhere;
+.process-header__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .response-pre {
   max-height: 480px;

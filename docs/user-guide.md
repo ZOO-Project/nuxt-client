@@ -102,8 +102,9 @@ process page. A `409` answer means a process with the same identifier already ex
 
 ## Executing a process
 
-The process page lists the metadata (version, keywords, additional schema.org metadata) and a
-form generated from the process description:
+The process page shows the version, execution modes and keywords of the process, its
+provenance and, under **All metadata**, every field the server gives (the same panel as the
+preview of the processes list), then a form generated from the process description:
 
 - **Inputs** — literals, numbers, enumerations, multiple values (*Add another value*),
   complex inputs by value (with a format selector) or by reference (`href`), and bounding
