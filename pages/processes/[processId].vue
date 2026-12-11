@@ -12,6 +12,8 @@ import { copyToClipboard } from 'quasar'
 import { normalizeStatus, isTerminalStatus } from '~/composables/utils/jobs'
 import { errorSummary } from '~/composables/utils/ogcError'
 import { randomId } from '~/composables/utils/ids'
+import ProcessMetadataPanel from '~/components/processes/ProcessMetadataPanel.vue'
+import { processChips, processDescription } from '~/composables/utils/processMetadata'
  
  
 const {
@@ -23,6 +25,9 @@ const config = useRuntimeConfig()
 const { buildOgcApiUrl, getRequestHeaders, apiFetch } = useOgcApiServer()
  
 const data = ref(null)
+// Header of the page: description and chips (version, execution modes, keywords).
+const headerDescription = computed(() => processDescription(data.value))
+const headerChips = computed(() => processChips(data.value, t))
 const inputValues = ref<Record<string, Array<{ mode: 'value' | 'href', value: string, href: string }>>>({})
 const outputValues = ref<Record<string, any>>({})
 const response = ref(null)
@@ -493,67 +498,6 @@ watch(
   },
   { immediate: true }
 )
-
-const iconMap: Record<string, string> = {
-  softwareVersion: "apps",
-  author: "person",
-  contributor: "group",
-  organization: "business",
-  license: "description",
-  keywords: "tag",
-  address: 'place',
-  codeRepository: "cloud_upload",
-};
-
-const SCHEMA_INTERNAL_KEYS = ['class', '@context', '@type'];
-
-// Convert URL - softwareVersion
-const extractMetaType = (role: string) => {
-  if (!role) return '';
-  return role.split("/").pop(); 
-};
-
-const isUrl = (value) => {
-  if (typeof value !== "string") return false;
-  return value.startsWith("http://") || value.startsWith("https://");
-};
-
-const openSchema = (url) => {
-  window.open(url, "_blank");
-};
-
-const normalizeType = (type: string) => {
-  if (!type) return null;
-
-  // Remove namespace prefix 
-  if (type.includes(':')) {
-    return type.split(':')[1];
-  }
-
-  return type;
-};
-
-const getEntityType = (value: any) => {
-  const type = value?.['@type'];
-  return type ? normalizeType(type) : null;
-};
-
-const getEntitySchemaUrl = (value: any) => {
-  const type = normalizeType(value?.['@type']);
-  return type ? `https://schema.org/${type}` : null;
-};
-
-const getRenderableFields = (value: any) => {
-  if (!value || typeof value !== 'object') return []
-  return Object.entries(value).filter(
-    ([key]) => !SCHEMA_INTERNAL_KEYS.includes(key)
-  )
-}
-
-const prettyAddressKey = (key: string) => {
-  if (key === 's:addressCountry' || key === 'addressCountry') return 'Country'
-  return key
-}
 
  
 onMounted(async () => {
@@ -1653,6 +1597,7 @@ function getFormatAndRef(input) {
       icon="help_outline"
       color="primary"
       :label="t('Help')"
+      :data-help="t('Open the help of this page: what it shows and how to use it.')"
       @click="helpVisible = true"
       class="q-mb-md"
     />
@@ -1672,192 +1617,15 @@ function getFormatAndRef(input) {
         <div class="text-h3 text-weight-bold text-primary q-mb-sm">
           {{ data.id }}
         </div>
-        <div class="text-subtitle1 text-grey-7">
-          {{ data.description }}
+        <div v-if="headerDescription" class="text-subtitle1 text-grey-7">
+          {{ headerDescription }}
         </div>
-        <q-card class="q-pa-md rounded-borders bg-grey-1">
-
-          <div class="row q-mb-sm">
-            <div class="col-3 text-weight-bold text-grey-7">{{ t('Software Version') }}</div>
-            <div class="col">
-              {{ data.version || '—' }}
-            </div>
-          </div>
-
-          <div class="row q-mb-sm">
-            <div class="col-3 text-weight-bold text-grey-7">{{ t('Keywords') }}</div>
-            <div class="col">
-              <span v-if="data.keywords?.length">
-                {{ data.keywords.join(', ') }}
-              </span>
-              <span v-else>—</span>
-            </div>
-          </div>
-
-          <q-expansion-item
-            expand-separator
-            icon="info"
-            :label="t('Additional Metadata')"
-            dense
-            dense-toggle
-            class="rounded-borders bg-white q-mt-md shadow-1"
-            >
-            <q-card-section>
-
-              <div v-if="data.metadata?.length">
-
-                <div
-                  v-for="(md, i) in data.metadata"
-                  :key="i"
-                  class="q-py-sm q-mb-sm border-bottom"
-                  style="border-bottom: 1px solid #eee;"
-                >
-
-              <div class="row items-center q-mb-xs">
-
-                <!-- ICON (left side, decorative only) -->
-                <q-icon
-                  :name="iconMap[extractMetaType(md.role)] || 'info'"
-                  size="18px"
-                  class="text-primary q-mr-sm"
-                />
-
-                <!-- LABEL (clickable - schema.org page) -->
-                  <div
-                    class="text-weight-bold text-primary"
-                    :class="{ 'cursor-pointer': md.role }"
-                    @click="md.role && openSchema(md.role)"
-                  >
-                  {{ md.role ? extractMetaType(md.role) : md.title }}
-                </div>
-
-              </div>
-                <!--title-only metadata -->
-                <div v-if="md.title && !md.value" class="q-mt-xs text-grey-8">
-                  {{ md.title }}
-                </div>
-
-                      <!-- Simple string value -->
-                      <div v-else-if="typeof md.value === 'string'" class="q-mt-xs text-grey-8 long-text">
-                        <template v-if="isUrl(md.value)">
-                          <a :href="md.value" target="_blank" class="text-primary">
-                            {{ md.value }}
-                          </a>
-                        </template>
-                        <template v-else>
-                          {{ md.value }}
-                        </template>
-                      </div>
-
-                      <!-- Object value -->
-                      <div v-else-if="typeof md.value === 'object'" class="q-mt-xs">
-
-                        <!-- ENTITY TYPE -->
-                        <div
-                          v-if="getEntityType(md.value)"
-                          class="text-caption text-primary cursor-pointer q-mb-xs"
-                          @click="openSchema(getEntitySchemaUrl(md.value))"
-                        >
-                          {{ getEntityType(md.value) }}
-                        </div>
-
-
-
-                        <!-- ENTITY FIELDS -->
-                          <div
-                            v-for="([key, v], i) in getRenderableFields(md.value)"
-                            :key="i"
-                            class="q-mb-xs text-grey-8"
-                          >
-
-                        <template v-if="key === 'address' && typeof v === 'object'">
-                          <div class="q-mt-sm">
-                            <strong>
-                              <q-icon name="place" size="14px" class="q-mr-xs text-primary" />
-                              address:
-                            </strong>
-
-                            <div class="q-ml-lg q-mt-xs">
-                              <div
-                                v-for="([addrKey, addrVal], i) in getRenderableFields(v)"
-                                :key="i"
-                                class="q-mb-xs"
-                              >
-                                <strong>{{ prettyAddressKey(addrKey) }}:</strong>
-                                <span class="q-ml-xs">{{ addrVal }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </template>
-
-                          
-                        <template v-else>
-                          <strong class="q-mr-xs">{{ key }}:</strong>
-
-                          <!--  If nested object -->
-                          <template v-if="typeof v === 'object'">
-                            <div class="q-ml-md q-mt-xs">
-
-                              <div
-                                v-if="getEntityType(v)"
-                                class="text-caption text-primary cursor-pointer q-mb-xs"
-                                @click="openSchema(getEntitySchemaUrl(v))"
-                              >
-                                {{ getEntityType(v) }}
-                              </div>
-
-                              <div
-                                v-for="([nestedKey, nestedVal], j) in getRenderableFields(v)"
-                                :key="j"
-                                class="q-mb-xs"
-                              >
-                                <strong>{{ normalizeType(nestedKey) }}:</strong>
-
-                                <span class="q-ml-xs">
-                                  <template v-if="isUrl(nestedVal)">
-                                    <a :href="nestedVal" target="_blank" class="text-primary">
-                                      {{ nestedVal }}
-                                    </a>
-                                  </template>
-                                  <template v-else>
-                                    {{ nestedVal }}
-                                  </template>
-                                </span>
-
-                              </div>
-                            </div>
-                          </template>
-
-                          <!-- If string -->
-                          <template v-else>
-                            <span class="long-text">
-                              <template v-if="isUrl(v)">
-                                <a :href="v" target="_blank" class="text-primary">
-                                  {{ v }}
-                                </a>
-                              </template>
-                              <template v-else>
-                                {{ v }}
-                              </template>
-                            </span>
-                          </template>
-                        </template>
-                        </div>
-
-                      </div>                 
-
-                </div>
-
-              </div>
-
-              <div v-else class="text-grey-6">
-                —
-              </div>
-
-            </q-card-section>
-          </q-expansion-item>
-
-        </q-card>
+        <div v-if="headerChips.length" class="process-header__chips q-mt-sm q-mb-md" :data-help="t('Version, execution modes and keywords of the process.')">
+          <q-chip v-for="chip in headerChips" :key="chip.label" dense square :outline="chip.outline" :icon="chip.icon" class="q-ml-none">
+            {{ chip.label }}
+          </q-chip>
+        </div>
+        <ProcessMetadataPanel :source="data" />
 
         <q-separator class="q-mt-md" />
       </div>
@@ -1886,6 +1654,7 @@ function getFormatAndRef(input) {
                 v-if="input.minOccurs === 0"
                 v-model="enabledInputs[inputId]"
                 :label="t('Enable')"
+                :data-help="t('Send this optional input with the request. Leave it unticked to let the process use its default value.')"
                 dense
               />
             </div>
@@ -1918,6 +1687,7 @@ function getFormatAndRef(input) {
                       ]"
                       type="radio"
                       inline
+                      :data-help="t('How to give this input: a URL that the server downloads (href), or the value itself (inline).')"
                     />
  
                     <template v-if="item.mode === 'href'">
@@ -1927,11 +1697,13 @@ function getFormatAndRef(input) {
                         :options="item.hrefOptions.map(h => ({ label: h, value: h }))"
                         type="radio"
                         inline
+                        :data-help="t('Choose one of the URLs proposed for this input.')"
                       />
                       <q-input
                         v-else
                         v-model="item.href"
                         label="Reference URL (href)"
+                        :data-help="t('URL of the data that the server downloads for this input.')"
                         filled
                         dense
                         :error="validationErrors[inputId]"
@@ -1944,12 +1716,14 @@ function getFormatAndRef(input) {
                         v-model="item.format"
                         :options="item.availableFormats"
                         :label="t('Content Format')"
+                        :data-help="t('Media type of the value typed below.')"
                         dense
                         filled
                       />
                       <q-input
                         v-model="item.value"
                         :label="t('Input Value')"
+                        :data-help="t('The value of this input, in the media type chosen above.')"
                         type="textarea"
                         autogrow
                         filled
@@ -1969,6 +1743,8 @@ function getFormatAndRef(input) {
                       size="sm"
                       @click="removeInputField(inputId, idx)"
                       v-if="inputValues[inputId].length > 1"
+                      :aria-label="t('Remove')"
+                      :data-help="t('Remove this value.')"
                     >
                       <q-tooltip>Remove</q-tooltip>
                     </q-btn>
@@ -1980,6 +1756,7 @@ function getFormatAndRef(input) {
                     flat
                     icon="add"
                     label="Add Another"
+                    :data-help="t('Add another value: this input accepts several.')"
                     @click="addInputField(inputId)"
                     size="sm"
                     class="q-mt-sm"
@@ -1996,6 +1773,7 @@ function getFormatAndRef(input) {
                     ]"
                     type="radio"
                     inline
+                    :data-help="t('How to give this input: a URL that the server downloads (href), or the value itself (inline).')"
                   />
                   <template v-if="inputValues[inputId].mode === 'href'">
                     <q-option-group
@@ -2004,11 +1782,13 @@ function getFormatAndRef(input) {
                       :options="inputValues[inputId].hrefOptions.map(h => ({ label: h, value: h }))"
                       type="radio"
                       inline
+                      :data-help="t('Choose one of the URLs proposed for this input.')"
                     />
                     <q-input
                       v-else
                       v-model="inputValues[inputId].href"
                       label="Reference URL (href)"
+                      :data-help="t('URL of the data that the server downloads for this input.')"
                       filled
                       dense
                     />
@@ -2018,12 +1798,14 @@ function getFormatAndRef(input) {
                       v-model="inputValues[inputId].format"
                       :options="inputValues[inputId].availableFormats"
                       :label="t('Content Format')"
+                      :data-help="t('Media type of the value typed below.')"
                       dense
                       filled
                     />
                     <q-input
                       v-model="inputValues[inputId].value"
                       :label="t('Input Value')"
+                      :data-help="t('The value of this input, in the media type chosen above.')"
                       type="textarea"
                       autogrow
                       filled
@@ -2047,6 +1829,7 @@ function getFormatAndRef(input) {
                       target="_blank"
                       rel="noopener noreferrer"
                       class="text-primary text-weight-medium q-mr-sm"
+                      :data-help="t('Open the definition of the format of this input in a new tab.')"
                     >
                       {{ getFormatAndRef(input).format }}:
                     </a>
@@ -2068,6 +1851,8 @@ function getFormatAndRef(input) {
                       dense
                       icon="edit"
                       class="q-ml-xs"
+                      :aria-label="t('Edit the bounding box on a map')"
+                      :data-help="t('Draw the bounding box on a map.')"
                       @click="openBboxPopup(inputId)"
                     >
                       <q-tooltip>Edit Bounding Box on Map</q-tooltip>
@@ -2079,6 +1864,7 @@ function getFormatAndRef(input) {
                     v-model="inputValues[inputId].crs"
                     :options="['EPSG:4326', 'EPSG:3857', 'EPSG:32611']"
                     :label="t('CRS / EPSG')"
+                    :data-help="t('Coordinate reference system of the bounding box.')"
                     filled
                     dense
                     emit-value
@@ -2092,6 +1878,7 @@ function getFormatAndRef(input) {
                       :key="idx"
                       v-model.number="inputValues[inputId].bbox[idx]"
                       :label="['minX','minY','maxX','maxY'][idx]"
+                      :data-help="t('Coordinate of the bounding box, in the chosen reference system. You can type it or draw the box on the map.')"
                       type="number"
                       filled
                       dense
@@ -2113,6 +1900,7 @@ function getFormatAndRef(input) {
                     v-model="inputValues[inputId][idx].value"
                     :type="input.schema?.items?.type === 'number' ? 'number' : 'text'"
                     :label="`${input.title || inputId} ${idx + 1}`"
+                    :data-help="t('One value of this input. The badge above shows the expected type.')"
                     dense
                     style="flex: 1"
                     :error="validationErrors[inputId]"
@@ -2127,6 +1915,8 @@ function getFormatAndRef(input) {
                     size="sm"
                     @click="removeInputField(inputId, idx)"
                     v-if="inputValues[inputId].length > 1"
+                    :aria-label="t('Remove')"
+                    :data-help="t('Remove this value.')"
                   >
                     <q-tooltip>Remove</q-tooltip>
                   </q-btn>
@@ -2140,6 +1930,7 @@ function getFormatAndRef(input) {
                   label="Add Another"
                   size="sm"
                   class="q-mt-sm"
+                  :data-help="t('Add another value: this input accepts several.')"
                   @click="addInputField(inputId)"
                 />
               </template>
@@ -2150,6 +1941,7 @@ function getFormatAndRef(input) {
                   v-model="inputValues[inputId]"
                   :type="input.schema?.type === 'number' ? 'number' : 'text'"
                   :label="input.title || inputId"
+                  :data-help="t('Value of this input. The badge above shows the expected type.')"
                   dense
                   class="q-ml-sm"
                   style="flex: 1"
@@ -2165,6 +1957,7 @@ function getFormatAndRef(input) {
                   v-model="inputValues[inputId]"
                   :options="input.schema.enum"
                   :label="input.title || inputId"
+                  :data-help="t('Choose one of the values this input accepts.')"
                   dense
                   class="q-ml-sm"
                   style="flex: 1"
@@ -2183,7 +1976,7 @@ function getFormatAndRef(input) {
               <q-icon name="map" size="sm" class="q-mr-sm" />
               <div class="text-h6">Bounding Box Map</div>
               <q-space />
-              <q-btn dense flat icon="close" v-close-popup />
+              <q-btn dense flat icon="close" v-close-popup :aria-label="t('Close')" :data-help="t('Close the map without changing the bounding box.')" />
             </q-bar>
  
             <!-- Map Section -->
@@ -2193,8 +1986,8 @@ function getFormatAndRef(input) {
  
             <!-- Action Buttons -->
             <q-card-actions align="right" class="bg-grey-2">
-              <q-btn flat label="Cancel" color="negative" @click="closeBboxPopup" />
-              <q-btn color="primary" glossy label="Confirm Bounding Box" @click="confirmBboxSelection" />
+              <q-btn flat label="Cancel" color="negative" :data-help="t('Close the map without changing the bounding box.')" @click="closeBboxPopup" />
+              <q-btn color="primary" glossy label="Confirm Bounding Box" :data-help="t('Use the rectangle drawn on the map as the bounding box.')" @click="confirmBboxSelection" />
             </q-card-actions>
           </q-card>
         </q-dialog>
@@ -2216,6 +2009,7 @@ function getFormatAndRef(input) {
                   v-model="outputEnabled[outputId]"
                   dense
                   :label="t('Request this output')"
+                  :data-help="t('Ask the server to return this output. Untick it to leave it out of the request.')"
                   @update:model-value="outputTouched[outputId] = true"
                 />
               </div>
@@ -2225,6 +2019,7 @@ function getFormatAndRef(input) {
                 v-model="outputValues[outputId][1].cval"
                 :options="outputValues[outputId][1].enum"
                 :label="t('Format')"
+                :data-help="t('Media type in which the server returns this output.')"
                 dense
                 class="q-ml-sm"
                 style="flex: 1"
@@ -2239,6 +2034,7 @@ function getFormatAndRef(input) {
                 v-model="outputValues[outputId][0].cval"
                 :options="outputValues[outputId][0].enum"
                 :label="t('Transmission')"
+                :data-help="t('value: the result is put in the answer. reference: the answer gives a link to the result.')"
                 dense
                 class="q-ml-sm"
                 style="flex: 1"
@@ -2253,7 +2049,7 @@ function getFormatAndRef(input) {
             <div class="row items-center q-mb-sm">
               <div class="text-blue text-bold">{{ t('Notification endpoints') }}</div>
               <q-space />
-              <q-icon name="info" color="grey-6" size="sm">
+              <q-icon name="info" color="grey-6" size="sm" :data-help="t('Optional: URLs that the server calls to tell you how the job is going.')">
                 <q-tooltip>{{ t('URLs to receive status notifications') }}</q-tooltip>
               </q-icon>
             </div>
@@ -2268,6 +2064,7 @@ function getFormatAndRef(input) {
                   filled
                   v-model="subscriberValues.successUri"
                   :label="t('Success URI')"
+                  :data-help="t('URL that the server calls when the job succeeds (optional).')"
                   placeholder="URL called in case of success"
                   dense
                   @change="subscriberValues.successUri = $event.target.value"
@@ -2289,6 +2086,7 @@ function getFormatAndRef(input) {
                   filled
                   v-model="subscriberValues.inProgressUri"
                   :label="t('In Progress URI')"
+                  :data-help="t('URL that the server calls while the job runs (optional).')"
                   placeholder="URL called during execution"
                   @change="subscriberValues.inProgressUri = $event.target.value"
                   dense
@@ -2310,6 +2108,7 @@ function getFormatAndRef(input) {
                   filled
                   v-model="subscriberValues.failedUri"
                   :label="t('Failed URI')"
+                  :data-help="t('URL that the server calls when the job fails (optional).')"
                   placeholder="URL called in case of failure"
                   @change="subscriberValues.failedUri = $event.target.value"
                   dense
@@ -2330,6 +2129,7 @@ function getFormatAndRef(input) {
             emit-value
             map-options
             :label="t('Execution Mode')"
+            :data-help="t('Asynchronous: the process runs as a job that you can follow. Synchronous: this page waits for the result.')"
             filled
             dense
             class="q-mb-md"
@@ -2339,11 +2139,12 @@ function getFormatAndRef(input) {
             :label="t('Execute')"
             icon="play_arrow"
             type="submit"
+            :data-help="t('Send the execution request to the server with the values above.')"
             color="primary"
             :loading="loading || submitting"
             :disable="jobStatus === 'running' || jobStatus === 'submitted' || jobStatus === 'accepted'"
           />
-          <q-btn color="primary" outline :label="t('Show JSON Preview')" @click="showDialog = true" />
+          <q-btn color="primary" outline :label="t('Show JSON Preview')" :data-help="t('Show the JSON request before sending it. You can edit it or copy it as a curl command.')" @click="showDialog = true" />
           <q-btn
             v-if="jobId"
             color="secondary"
@@ -2351,6 +2152,7 @@ function getFormatAndRef(input) {
             icon="work"
             :label="t('Open the job page')"
             :to="`/jobs/${jobId}`"
+            :data-help="t('Open the page of the job you just started, to follow it and see its results.')"
           />
           <!-- Cancel while job is running / submitted -->
           <div
@@ -2363,6 +2165,7 @@ function getFormatAndRef(input) {
               :loading="isCanceling"
               @click="cancelJob"
               :label="isCanceling ? t('Canceling…') : t('Dismiss job')"
+              :data-help="t('Stop the job you just started.')"
             />
           </div>
 
@@ -2378,6 +2181,7 @@ function getFormatAndRef(input) {
               :loading="isCanceling"
               @click="deleteJob"
               :label="isCanceling ? t('Deleting…') : t('Delete job')"
+              :data-help="t('Delete the finished job and its results from the server.')"
             />
           </div> 
         </div>
@@ -2388,7 +2192,7 @@ function getFormatAndRef(input) {
           <q-card-section class="row items-center">
             <div class="text-h6">{{ t('Execute Request Confirmation') }}</div>
             <q-space />
-            <q-btn flat dense icon="terminal" :label="t('Copy as curl')" @click="copyAsCurl" />
+            <q-btn flat dense icon="terminal" :label="t('Copy as curl')" :data-help="t('Copy the request as a curl command, to run it in a terminal.')" @click="copyAsCurl" />
           </q-card-section>
  
           <q-card-section class="q-pt-none">
@@ -2399,6 +2203,7 @@ function getFormatAndRef(input) {
               v-model="jsonRequestPreview"
               label="execute request"
               type="textarea"
+              :data-help="t('The request that will be sent. You can edit it before you submit it.')"
               @change="jsonRequestPreview = $event.target.value"
               required
             />
@@ -2408,9 +2213,10 @@ function getFormatAndRef(input) {
           </q-card-section>
  
           <q-card-actions align="right">
-            <q-btn flat :label="t('Cancel')" color="primary" v-close-popup />
+            <q-btn flat :label="t('Cancel')" color="primary" v-close-popup :data-help="t('Close this window without sending the request.')" />
             <q-btn
               :label="t('Submit Request')"
+              :data-help="t('Send this request to the server.')"
               color="primary"
               :loading="loading || submitting"
               :disable="loading || submitting"
@@ -2455,7 +2261,7 @@ function getFormatAndRef(input) {
           {{ typeof response.error === 'string' ? response.error : (response.error.description || response.error.detail || response.error.title || t('Execution failed')) }}
         </q-banner>
         <details open>
-          <summary class="text-primary text-bold cursor-pointer">{{ t('Show Raw JSON') }}</summary>
+          <summary class="text-primary text-bold cursor-pointer" :data-help="t('Show or hide the answer of the server as raw JSON.')">{{ t('Show Raw JSON') }}</summary>
           <pre class="response-pre">{{ JSON.stringify(response, null, 2) }}</pre>
         </details>
       </div>
@@ -2465,7 +2271,7 @@ function getFormatAndRef(input) {
       <div class="text-weight-bold">{{ t('Process not found') }}</div>
       <div class="text-body2">{{ loadError }}</div>
       <template #action>
-        <q-btn flat color="primary" icon="arrow_back" :label="t('Back to the processes list')" to="/processes" />
+        <q-btn flat color="primary" icon="arrow_back" :label="t('Back to the processes list')" to="/processes" :data-help="t('Go back to the list of processes.')" />
       </template>
     </q-banner>
     <q-spinner v-else />
@@ -2474,9 +2280,10 @@ function getFormatAndRef(input) {
 </template>
 
 <style scoped>
-.long-text {
-  word-break: break-all;
-  overflow-wrap: anywhere;
+.process-header__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .response-pre {
   max-height: 480px;

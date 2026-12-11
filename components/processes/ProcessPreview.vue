@@ -20,19 +20,19 @@
           <p v-if="description" class="process-preview__description">{{ description }}</p>
 
           <div class="process-preview__actions">
-            <q-btn unelevated no-caps color="primary" icon="play_arrow" :label="t('Execute')" @click="emit('execute')" />
-            <q-btn outline no-caps color="primary" :label="t('Jobs')" @click="emit('jobs')" />
-            <q-btn v-if="process.mutable" outline no-caps color="primary" :label="t('CWL package')" @click="emit('package')" />
-            <q-btn v-if="process.mutable" flat round dense icon="more_vert" :aria-label="t('More actions')">
+            <q-btn unelevated no-caps color="primary" icon="play_arrow" :label="t('Execute')" :data-help="t('Open the page of this process to fill in its inputs and run it.')" @click="emit('execute')" />
+            <q-btn outline no-caps color="primary" :label="t('Jobs')" :data-help="t('Show the jobs of this process.')" @click="emit('jobs')" />
+            <q-btn v-if="process.mutable" outline no-caps color="primary" :label="t('CWL package')" :data-help="t('Show the application package (CWL) of this process, and download it.')" @click="emit('package')" />
+            <q-btn v-if="process.mutable" flat round dense icon="more_vert" :aria-label="t('More actions')" :data-help="t('More actions on this deployed process: replace or delete it.')">
               <q-tooltip>{{ t('More actions') }}</q-tooltip>
               <q-menu anchor="bottom right" self="top right">
                 <q-list dense style="min-width: 180px">
-                  <q-item v-close-popup clickable @click="emit('replace')">
+                  <q-item v-close-popup clickable :data-help="t('Replace this process with a new version of its package. Its identifier stays the same.')" @click="emit('replace')">
                     <q-item-section avatar><q-icon name="published_with_changes" /></q-item-section>
                     <q-item-section>{{ t('Replace') }}</q-item-section>
                   </q-item>
                   <q-separator />
-                  <q-item v-close-popup clickable @click="emit('delete')">
+                  <q-item v-close-popup clickable :data-help="t('Delete this deployed process from the server. You are asked to confirm.')" @click="emit('delete')">
                     <q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section>
                     <q-item-section class="text-negative">{{ t('Delete') }}</q-item-section>
                   </q-item>
@@ -41,7 +41,7 @@
             </q-btn>
           </div>
 
-          <div v-if="chips.length" class="process-preview__chips">
+          <div v-if="chips.length" class="process-preview__chips" :data-help="t('Version, execution modes and keywords of the process.')">
             <q-chip v-for="chip in chips" :key="chip.label" dense square :outline="chip.outline" :icon="chip.icon" class="q-ml-none">
               {{ chip.label }}
             </q-chip>
@@ -51,7 +51,7 @@
             <q-skeleton type="text" width="40%" />
             <q-skeleton type="rect" height="120px" />
           </div>
-          <div v-else class="process-preview__io">
+          <div v-else class="process-preview__io" :data-help="t('Inputs the process expects and outputs it returns, with their type. Required inputs must be filled in to run it.')">
             <section v-for="group in ioGroups" :key="group.kind" :aria-label="group.title" class="process-preview__group">
               <h4 class="process-preview__heading">{{ group.title }} · {{ group.items.length }}</h4>
               <p v-if="!group.items.length" class="process-preview__empty">{{ group.empty }}</p>
@@ -87,109 +87,21 @@
       </div>
     </div>
 
-    <div class="process-preview__footer">
-      <div class="process-preview__summary">
-        <span class="process-preview__label">{{ summaryParts.length ? t('Provenance') : t('Metadata') }}</span>
-        <span v-for="(part, index) in summaryParts" :key="index" class="process-preview__part">{{ part }}</span>
-        <q-space />
-        <q-btn
-          flat
-          dense
-          no-caps
-          color="primary"
-          :icon-right="detailsOpen ? 'expand_less' : 'expand_more'"
-          :label="detailsOpen ? t('Hide metadata') : t('All metadata')"
-          :aria-expanded="detailsOpen ? 'true' : 'false'"
-          :disable="loading && !detail"
-          @click="detailsOpen = !detailsOpen"
-        />
-      </div>
-
-      <div v-if="detailsOpen" class="process-preview__details">
-        <section :aria-label="t('Process')" class="process-preview__details-section">
-          <h4 class="process-preview__heading">{{ t('Process') }}</h4>
-          <dl class="process-preview__dl">
-            <dt>{{ t('Identifier') }}</dt>
-            <dd class="process-preview__identifier">
-              <code>{{ source.id }}</code>
-              <CopyButton :text="String(source.id || '')" :label="t('Copy the identifier')" size="sm" />
-            </dd>
-            <dt>{{ t('Title') }}</dt>
-            <dd>{{ cleanDescription(source.title) || '—' }}</dd>
-            <dt>{{ t('Description') }}</dt>
-            <dd class="process-preview__pre">{{ description || '—' }}</dd>
-            <dt>{{ t('Version') }}</dt>
-            <dd>{{ source.version || '—' }}</dd>
-            <dt>{{ t('Keywords') }}</dt>
-            <dd>{{ (source.keywords || []).join(', ') || '—' }}</dd>
-            <dt>{{ t('Kind') }}</dt>
-            <dd>{{ source.mutable ? t('Deployed') : t('Built-in') }}</dd>
-            <dt>{{ t('Execution modes') }}</dt>
-            <dd><code>{{ (source.jobControlOptions || []).join(', ') || '—' }}</code></dd>
-            <dt>{{ t('Output transmission') }}</dt>
-            <dd><code>{{ (source.outputTransmission || []).join(', ') || '—' }}</code></dd>
-            <template v-if="(source.links || []).length">
-              <dt>{{ t('Links') }}</dt>
-              <dd>
-                <div v-for="(link, index) in source.links" :key="index" class="process-preview__link">
-                  <span class="process-preview__muted">{{ termOf(link.rel || '') }}</span>
-                  <a :href="link.href" target="_blank" rel="noopener" class="text-primary">{{ link.title || link.href }}</a>
-                  <span v-if="link.type" class="process-preview__muted">{{ link.type }}</span>
-                </div>
-              </dd>
-            </template>
-          </dl>
-        </section>
-
-        <section :aria-label="t('schema.org metadata')" class="process-preview__details-section">
-          <h4 class="process-preview__heading">{{ t('schema.org metadata') }} · {{ metadataEntries.length }}</h4>
-          <p v-if="!metadataEntries.length" class="process-preview__empty">{{ t('No metadata') }}</p>
-          <dl v-else class="process-preview__dl">
-            <template v-for="(entry, index) in metadataEntries" :key="index">
-              <dt>
-                <a v-if="entry.roleUrl" :href="entry.roleUrl" target="_blank" rel="noopener" class="text-primary">{{ entry.label }}</a>
-                <span v-else>{{ entry.label }}</span>
-              </dt>
-              <dd>
-                <div v-if="entry.caption" class="process-preview__muted">{{ entry.caption }}</div>
-                <MetadataValue v-if="entry.hasValue" :value="entry.value" :field="entry.label" />
-                <a v-if="entry.href" :href="entry.href" target="_blank" rel="noopener" class="text-primary process-preview__break">{{ entry.href }}</a>
-              </dd>
-            </template>
-          </dl>
-        </section>
-
-        <q-expansion-item dense dense-toggle icon="data_object" :label="t('Full JSON document')" class="process-preview__json">
-          <JsonBlock :value="source" max-height="420px" />
-        </q-expansion-item>
-      </div>
-    </div>
+    <ProcessMetadataPanel :key="process.id" :source="source" :loading="loading && !detail" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CwlGraph from '~/components/common/CwlGraph.vue'
-import CopyButton from '~/components/common/CopyButton.vue'
-import JsonBlock from '~/components/common/JsonBlock.vue'
-import MetadataValue from '~/components/processes/MetadataValue.vue'
-import {
-  cleanDescription,
-  formatDate,
-  ioEntries,
-  metadataRole,
-  processDescription,
-  summarizeProvenance,
-  termOf
-} from '~/composables/utils/processMetadata'
+import ProcessMetadataPanel from '~/components/processes/ProcessMetadataPanel.vue'
+import { ioEntries, processChips, processDescription } from '~/composables/utils/processMetadata'
 
 /**
  * Preview of a process unfolded under its row in the processes list: workflow
- * graph of its application package, actions, inputs and outputs, provenance on
- * one line, and on demand every piece of information the server gives: the
- * process fields, each schema.org metadata entry with all its fields, and the
- * full JSON document.
+ * graph of its application package, actions, inputs and outputs, and its
+ * metadata (ProcessMetadataPanel).
  */
 const props = defineProps<{
   process: Record<string, any>
@@ -208,64 +120,18 @@ const emit = defineEmits<{
   (e: 'delete'): void
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 // The full description once loaded, the list entry until then.
 const source = computed<Record<string, any>>(() => props.detail || props.process || {})
 const hasPackage = computed(() => Boolean(props.process?.mutable))
 const description = computed(() => processDescription(source.value))
-const provenance = computed(() => summarizeProvenance(source.value?.metadata))
-
-const detailsOpen = ref(false)
-watch(() => props.process?.id, () => {
-  detailsOpen.value = false
-})
-
-const chips = computed(() => {
-  const s = source.value
-  const list: { label: string; icon?: string; outline?: boolean }[] = []
-  if (s.version) list.push({ label: `v${s.version}` })
-  const modes: string[] = s.jobControlOptions || []
-  if (modes.includes('sync-execute')) list.push({ label: t('Synchronous'), icon: 'bolt' })
-  if (modes.includes('async-execute')) list.push({ label: t('Asynchronous'), icon: 'schedule' })
-  if (modes.includes('dismiss')) list.push({ label: t('Dismissible'), icon: 'cancel' })
-  for (const keyword of s.keywords || []) list.push({ label: `#${keyword}`, outline: true })
-  return list
-})
+const chips = computed(() => processChips(source.value, t))
 
 const ioGroups = computed(() => [
   { kind: 'input', title: t('Inputs'), empty: t('No inputs'), items: ioEntries(source.value.inputs, 'input') },
   { kind: 'output', title: t('Outputs'), empty: t('No outputs'), items: ioEntries(source.value.outputs, 'output') }
 ])
-
-const summaryParts = computed(() => {
-  const p = provenance.value
-  const parts: string[] = []
-  if (p.authors.length) parts.push(p.authors.map((person) => person.name).join(', '))
-  for (const org of p.organizations) parts.push(org.country ? `${org.name} · ${org.country}` : org.name)
-  const date = formatDate(p.datePublished, locale.value)
-  if (date && p.publisher) parts.push(t('published on {date} on {publisher}', { date, publisher: p.publisher.name }))
-  else if (date) parts.push(t('published on {date}', { date }))
-  else if (p.publisher) parts.push(t('by {publisher}', { publisher: p.publisher.name }))
-  return parts
-})
-
-// Every metadata entry as the server sends it, in its order.
-const metadataEntries = computed(() =>
-  (Array.isArray(source.value.metadata) ? source.value.metadata : []).map((entry: any) => {
-    const role = typeof entry?.role === 'string' ? entry.role : ''
-    const label = metadataRole(entry) || cleanDescription(entry?.title) || t('Metadata')
-    const hasValue = entry?.value !== undefined && entry?.value !== null
-    return {
-      label,
-      roleUrl: /^https?:\/\//i.test(role) ? role : '',
-      caption: role && entry?.title ? String(entry.title) : '',
-      hasValue,
-      value: entry?.value,
-      href: typeof entry?.href === 'string' ? entry.href : ''
-    }
-  })
-)
 </script>
 
 <style scoped>
@@ -339,8 +205,7 @@ const metadataEntries = computed(() =>
   align-items: center;
   gap: 4px 8px;
 }
-.process-preview__mono,
-.process-preview__identifier code {
+.process-preview__mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -392,80 +257,5 @@ const metadataEntries = computed(() =>
 }
 .process-preview__notice {
   background: var(--surface-alt, #f2f2f2);
-}
-.process-preview__footer {
-  padding: 4px 12px;
-  border-radius: 8px;
-  background: var(--surface-alt, #f2f2f2);
-}
-.process-preview__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  font-size: 13px;
-}
-.process-preview__label {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-.process-preview__details {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 10px 0 8px;
-}
-.process-preview__details-section {
-  min-width: 0;
-}
-.process-preview__dl {
-  display: grid;
-  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
-  gap: 8px 16px;
-  margin: 0;
-  font-size: 14px;
-}
-.process-preview__dl > dt {
-  opacity: 0.75;
-  overflow-wrap: anywhere;
-}
-.process-preview__dl > dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.process-preview__pre {
-  white-space: pre-line;
-}
-.process-preview__identifier {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-}
-.process-preview__link {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-}
-.process-preview__muted {
-  font-size: 12px;
-  opacity: 0.7;
-}
-.process-preview__break {
-  overflow-wrap: anywhere;
-}
-.process-preview__json {
-  border-radius: 6px;
-}
-@media (max-width: 599px) {
-  .process-preview__dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px 0;
-  }
-  .process-preview__dl > dd {
-    margin-bottom: 8px;
-  }
 }
 </style>

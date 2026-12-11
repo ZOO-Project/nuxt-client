@@ -2,8 +2,8 @@
 
 The WebUI talks to one OGC API - Processes server (the *ZOO-Project*). The header shows the
 navigation tabs discovered from the server's landing page (Home, Swagger, Conformance,
-Processes, Jobs), the settings menu (language, dark mode, layout) and the login button when an
-OpenID Connect provider is configured. A thin yellow progress bar at the very top of the window
+Processes, Jobs), the **?** button of the help mode, the settings menu (language, dark mode,
+layout) and the login button when an OpenID Connect provider is configured. A thin yellow progress bar at the very top of the window
 shows that a page is loading or that the server is being called.
 
 ## Signing in
@@ -102,8 +102,9 @@ process page. A `409` answer means a process with the same identifier already ex
 
 ## Executing a process
 
-The process page lists the metadata (version, keywords, additional schema.org metadata) and a
-form generated from the process description:
+The process page shows the version, execution modes and keywords of the process, its
+provenance and, under **All metadata**, every field the server gives (the same panel as the
+preview of the processes list), then a form generated from the process description:
 
 - **Inputs** — literals, numbers, enumerations, multiple values (*Add another value*),
   complex inputs by value (with a format selector) or by reference (`href`), and bounding
@@ -159,6 +160,16 @@ them at once.
 from Swagger carry your token. The document is assembled by the UI server before display so
 that the OGC schema files it references (CQL2 filters of collection values, for instance) are
 resolved correctly. **Conformance** lists the conformance classes declared by the server.
+
+## Help mode
+
+The **?** button of the header turns the help mode on. While it is on, hovering a control (or
+moving the keyboard focus to it) outlines it and shows what it does: every button, field, tab,
+link and table control of every page and dialog, including the controls drawn by the tables
+(sorting, pagination), the maps (zoom, drawing tools of the bounding box) and Swagger UI. The
+controls that have an explanation are marked with a dashed outline. Click **?** again, the
+**Leave help mode** button of the banner, or press Esc (once any open dialog or menu is closed)
+to leave it. The texts follow the language of the interface.
 
 ## Settings
 

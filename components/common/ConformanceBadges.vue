@@ -4,7 +4,7 @@
       <q-icon name="verified" size="sm" class="q-mr-sm text-primary" />
       <div class="text-subtitle1 text-weight-bold">{{ t('Capabilities') }}</div>
       <q-space />
-      <NuxtLink to="/conformance" class="text-primary text-caption">{{ t('All conformance classes') }}</NuxtLink>
+      <NuxtLink to="/conformance" class="text-primary text-caption" :data-help="t('Open the full list of the conformance classes of this server.')">{{ t('All conformance classes') }}</NuxtLink>
     </q-card-section>
     <q-separator />
     <q-card-section>
@@ -20,6 +20,7 @@
           :text-color="badge.supported ? 'white' : 'grey-8'"
           :icon="badge.supported ? 'check' : 'remove'"
           :class="{ 'capability-chip--off': !badge.supported }"
+          :data-help="badge.supported ? t('This capability is declared by the server.') : t('This capability is not declared by the server.')"
         >
           {{ badge.label }}
           <q-tooltip>{{ badge.uri }}</q-tooltip>

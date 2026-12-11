@@ -5,7 +5,7 @@
         <div class="row">
 
           <div class="col-auto">
-            <NuxtLink to="/">
+            <NuxtLink to="/" :data-help="t('Go back to the home page.')">
               <q-avatar square >
                 <q-img src="https://zoo-project.org/images/zoo-sun-logo-big.png" width="128"/>
               </q-avatar>
@@ -14,7 +14,7 @@
           </div>
           <div class="col-auto q-pl-xs q-pt-xs" v-show="!isSmallScreen">
             <span class="q-pl-xs text-h6 ">
-              <NuxtLink to="/" class="text-grey-10" style="text-decoration: none;">
+              <NuxtLink to="/" class="text-grey-10" style="text-decoration: none;" :data-help="t('Go back to the home page.')">
                 Zoo-Project
               </NuxtLink>
             </span>
@@ -26,22 +26,25 @@
       </div>
       <div class="col-auto">
          <div class="row items-center"> 
+          <HelpModeButton class="q-mr-sm" />
           <SettingsMenu />
 
           <div v-if="!authStore.user && authConfigured" class="row items-center no-wrap">
-            <q-chip v-if="authStore.sessionExpired" dense color="warning" text-color="black" icon="schedule" class="q-mr-sm">
+            <q-chip v-if="authStore.sessionExpired" dense color="warning" text-color="black" icon="schedule" class="q-mr-sm"
+                    :data-help="t('Your session has ended: sign in again to see your own processes and jobs.')">
               {{ t('Session expired') }}
             </q-chip>
             <q-btn v-if="isSmallScreen" class="q-px-sm" dense no-caps color="accent" round
-                   icon="mdi-account-circle" @click="login"/>
+                   icon="mdi-account-circle" :aria-label="t('Authenticate')"
+                   :data-help="t('Sign in with your account to deploy processes and see your own jobs.')" @click="login"/>
             <q-btn v-else class="q-px-md" no-caps color="accent" :label="t('Authenticate')"
-                   @click="login"/>
+                   :data-help="t('Sign in with your account to deploy processes and see your own jobs.')" @click="login"/>
           </div>
           <div v-else-if="authStore.user" class="row items-center no-wrap">
             <span v-if="!isSmallScreen" class="text-grey-8 q-mr-xs ellipsis" style="max-width: 180px">
               {{ authStore.user.name || authStore.user.email }}
             </span>
-            <q-btn rounded dense flat>
+            <q-btn rounded dense flat :aria-label="t('Account')" :data-help="t('Open your account menu: profile and logout.')">
               <q-avatar>
                 <img :src="gravatarUrl" :alt="authStore.user.email || ''">
               </q-avatar>
@@ -56,11 +59,11 @@
                   <q-separator/>
                   <q-item clickable v-close-popup
                     :href="`${config.public.NUXT_OIDC_ISSUER}/account/?referrer=${config.public.NUXT_OIDC_CLIENT_ID}&referrer_uri=${config.public.AUTH_ORIGIN}`"
-                    target="_blank" rel="noopener">
+                    target="_blank" rel="noopener" :data-help="t('Open your account page on the identity provider, in a new tab.')">
                     <q-item-section avatar><q-icon name="manage_accounts" /></q-item-section>
                     <q-item-section>{{ t('Profile') }}</q-item-section>
                   </q-item>
-                  <q-item clickable v-close-popup @click="showLogoutDialog">
+                  <q-item clickable v-close-popup :data-help="t('Sign out of the web interface and of the identity provider.')" @click="showLogoutDialog">
                     <q-item-section avatar><q-icon name="logout" /></q-item-section>
                     <q-item-section>{{ t('Logout') }}</q-item-section>
                   </q-item>
@@ -82,6 +85,7 @@
         :to="tab.path"
         exact
         :label="t(tab.label)"
+        :data-help="t(navHelpText(tab.path))"
         no-caps
       />
     </q-tabs>
@@ -94,6 +98,7 @@
         :key="tab.path"
         :label="t(tab.label)"
         :to="tab.path"
+        :data-help="t(navHelpText(tab.path))"
         no-caps
       />
     </q-tabs>
@@ -106,6 +111,8 @@
 
 <script setup lang="ts">
 import SettingsMenu from '~/components/layout/shared/SettingsMenu.vue'
+import HelpModeButton from '~/components/help/HelpModeButton.vue'
+import { navHelpText } from '~/composables/utils/helpMode'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '~/stores/auth'

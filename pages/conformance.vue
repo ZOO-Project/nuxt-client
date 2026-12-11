@@ -17,6 +17,7 @@
                 tag="a"
                 :href="link"
                 target="_blank"
+                :data-help="t('Open the definition of this conformance class on the OGC website, in a new tab.')"
               >
                 <q-item-section>{{ link }}</q-item-section>
               </q-item>

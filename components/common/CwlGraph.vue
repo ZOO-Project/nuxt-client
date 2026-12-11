@@ -6,20 +6,20 @@
     :style="{ '--cwl-height': height }"
   >
     <div class="cwl-graph__toolbar row items-center no-wrap">
-      <div class="cwl-graph__legend row items-center no-wrap">
+      <div class="cwl-graph__legend row items-center no-wrap" :data-help="t('Number of inputs, steps and outputs of the workflow, with their colour in the graph.')">
         <span class="cwl-graph__legend-item"><i class="cwl-graph__swatch cwl-graph__swatch--input" />{{ counts.inputs }} {{ t('Inputs') }}</span>
         <span class="cwl-graph__legend-item"><i class="cwl-graph__swatch cwl-graph__swatch--step" />{{ counts.steps }} {{ t('Steps') }}</span>
         <span class="cwl-graph__legend-item"><i class="cwl-graph__swatch cwl-graph__swatch--output" />{{ counts.outputs }} {{ t('Outputs') }}</span>
       </div>
       <q-space />
       <div class="row items-center no-wrap">
-        <q-btn flat dense round size="sm" icon="zoom_in" :disable="!ready" @click="zoomBy(1.25)"><q-tooltip>{{ t('Zoom in') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" icon="zoom_out" :disable="!ready" @click="zoomBy(0.8)"><q-tooltip>{{ t('Zoom out') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" icon="fit_screen" :disable="!ready" @click="fit"><q-tooltip>{{ t('Fit to view') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" icon="auto_fix_high" :disable="!ready" @click="rearrange"><q-tooltip>{{ t('Rearrange') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" icon="download" :disable="!ready" @click="downloadSvg"><q-tooltip>{{ t('Download SVG') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" :icon="panelOpen ? 'info' : 'info_outline'" :color="panelOpen ? 'primary' : undefined" @click="panelOpen = !panelOpen"><q-tooltip>{{ t('Details') }}</q-tooltip></q-btn>
-        <q-btn flat dense round size="sm" :icon="isFullscreen ? 'fullscreen_exit' : 'fullscreen'" @click="toggleFullscreen"><q-tooltip>{{ isFullscreen ? t('Exit fullscreen') : t('Fullscreen') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" icon="zoom_in" :disable="!ready" :aria-label="t('Zoom in')" :data-help="t('Zoom in on the graph.')" @click="zoomBy(1.25)"><q-tooltip>{{ t('Zoom in') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" icon="zoom_out" :disable="!ready" :aria-label="t('Zoom out')" :data-help="t('Zoom out of the graph.')" @click="zoomBy(0.8)"><q-tooltip>{{ t('Zoom out') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" icon="fit_screen" :disable="!ready" :aria-label="t('Fit to view')" :data-help="t('Fit the whole graph in the view.')" @click="fit"><q-tooltip>{{ t('Fit to view') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" icon="auto_fix_high" :disable="!ready" :aria-label="t('Rearrange')" :data-help="t('Lay out the graph again automatically.')" @click="rearrange"><q-tooltip>{{ t('Rearrange') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" icon="download" :disable="!ready" :aria-label="t('Download SVG')" :data-help="t('Download the graph as an SVG image.')" @click="downloadSvg"><q-tooltip>{{ t('Download SVG') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" :icon="panelOpen ? 'info' : 'info_outline'" :color="panelOpen ? 'primary' : undefined" :aria-label="t('Details')" :data-help="t('Show or hide the details panel. Then click a node or a link of the graph to see its details.')" @click="panelOpen = !panelOpen"><q-tooltip>{{ t('Details') }}</q-tooltip></q-btn>
+        <q-btn flat dense round size="sm" :icon="isFullscreen ? 'fullscreen_exit' : 'fullscreen'" :aria-label="isFullscreen ? t('Exit fullscreen') : t('Fullscreen')" :data-help="t('Show the graph in full screen, or leave the full screen.')" @click="toggleFullscreen"><q-tooltip>{{ isFullscreen ? t('Exit fullscreen') : t('Fullscreen') }}</q-tooltip></q-btn>
       </div>
     </div>
 
@@ -46,7 +46,7 @@
           <div class="row items-center no-wrap q-mb-xs">
             <span class="cwl-graph__kind" :class="`cwl-graph__kind--${selected.kind}`">{{ kindLabel(selected.kind) }}</span>
             <q-space />
-            <q-btn flat dense round size="sm" icon="close" @click="clearSelection" />
+            <q-btn flat dense round size="sm" icon="close" :aria-label="t('Close')" :data-help="t('Clear the selection.')" @click="clearSelection" />
           </div>
           <div class="text-subtitle1 text-weight-bold cwl-graph__break">{{ selected.label || selected.id }}</div>
           <div v-if="selected.label && selected.label !== selected.id" class="cwl-graph__mono text-caption cwl-graph__break">{{ selected.id }}</div>

@@ -1,5 +1,5 @@
 <template>
-    <q-btn flat round dense icon="settings">
+    <q-btn flat round dense icon="settings" :aria-label="t('Settings')" :data-help="t('Open the settings: language, dark mode and page layout.')">
       <q-menu>
         <q-list style="min-width: 200px">
           <q-item>
@@ -9,12 +9,14 @@
                 :options="options"
                 dense borderless emit-value map-options
                 :label="t('Language')"
+                :data-help="t('Choose the language of the interface. The page reloads.')"
               />
             </q-item-section>
           </q-item>
           <q-item>
             <q-item-section>
-              <q-toggle v-model="darkMode" :label="t('Dark mode')" icon="dark_mode" dense />
+              <q-toggle v-model="darkMode" :label="t('Dark mode')" icon="dark_mode" dense
+                        :data-help="t('Switch between the light and the dark theme. The choice is kept in this browser.')" />
             </q-item-section>
           </q-item>
           <q-item>
@@ -27,6 +29,7 @@
                 ]"
                 dense borderless emit-value map-options
                 label="Layout"
+                :data-help="t('Choose the page layout: Default (white header) or Quasar (coloured header).')"
               />
             </q-item-section>
           </q-item>

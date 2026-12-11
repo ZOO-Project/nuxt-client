@@ -7,6 +7,7 @@
     :icon="copied ? 'check' : 'content_copy'"
     :color="copied ? 'positive' : 'grey-7'"
     :aria-label="label"
+    :data-help="t('{label} to the clipboard.', { label })"
     @click.stop="copy"
   >
     <q-tooltip>{{ copied ? t('Copied') : label }}</q-tooltip>

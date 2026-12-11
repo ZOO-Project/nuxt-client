@@ -667,6 +667,7 @@ const onClearSearch = async () => {
             icon="help_outline"
             color="primary"
             :label="t('Help')"
+            :data-help="t('Open the help of this page: what it shows and how to use it.')"
             @click="helpVisible = true"
           />
 
@@ -678,10 +679,11 @@ const onClearSearch = async () => {
             color="primary"
             icon="add"
             :label="t('Add Process')"
+            :data-help="t('Deploy a new process from a CWL application package: a file, pasted text or a URL.')"
             @click="openDialog"
             :loading="isCheckingConformance"
           />
-          <q-btn flat dense icon="refresh" class="q-ml-sm" @click="fetchData">
+          <q-btn flat dense icon="refresh" class="q-ml-sm" :aria-label="t('Refresh')" :data-help="t('Reload the list of processes from the server.')" @click="fetchData">
             <q-tooltip>{{ t('Refresh') }}</q-tooltip>
           </q-btn>
         </div>
@@ -705,6 +707,7 @@ const onClearSearch = async () => {
             debounce="300"
             clearable
             prepend-icon="search"
+            :data-help="t('Filter the list by identifier, title, description or keyword.')"
             @clear="onClearSearch"
           />
         </div>
@@ -745,11 +748,12 @@ const onClearSearch = async () => {
                       :aria-label="expandedId === props.row.id
                         ? t('Hide the preview of {id}', { id: props.row.id })
                         : t('Show the preview of {id}', { id: props.row.id })"
+                      :data-help="t('Show or hide the preview of this process: workflow graph, inputs, outputs and metadata.')"
                       @click.stop="togglePreview(props.row)"
                     />
                   </q-td>
                   <q-td key="id" :props="props" class="id-td">
-                    <NuxtLink :to="`/processes/${props.row.id}`" class="text-primary text-weight-bold" @click.stop>{{ props.row.id }}</NuxtLink>
+                    <NuxtLink :to="`/processes/${props.row.id}`" class="text-primary text-weight-bold" :data-help="t('Open the page of this process to fill in its inputs and run it.')" @click.stop>{{ props.row.id }}</NuxtLink>
                     <div v-if="props.row.keywords?.length" class="q-mt-xs">
                       <q-chip v-for="kw in props.row.keywords.slice(0, 4)" :key="kw" dense size="sm" color="grey-3" text-color="grey-9">{{ kw }}</q-chip>
                     </div>
@@ -762,15 +766,15 @@ const onClearSearch = async () => {
                   </q-td>
                   <q-td key="version" :props="props">{{ props.row.version || '—' }}</q-td>
                   <q-td key="kind" :props="props">
-                    <q-badge :color="props.row.mutable ? 'primary' : 'grey-7'" :label="props.row.mutable ? t('Deployed') : t('Built-in')" />
+                    <q-badge :color="props.row.mutable ? 'primary' : 'grey-7'" :label="props.row.mutable ? t('Deployed') : t('Built-in')" :data-help="props.row.mutable ? t('Deployed: added from an application package. It can be replaced or deleted.') : t('Built-in: installed with the server. It cannot be replaced or deleted from here.')" />
                     <div class="q-mt-xs">
-                      <q-icon v-if="(props.row.jobControlOptions || []).includes('async-execute')" name="schedule" size="xs" class="q-mr-xs">
+                      <q-icon v-if="(props.row.jobControlOptions || []).includes('async-execute')" name="schedule" size="xs" class="q-mr-xs" :data-help="t('Asynchronous: the process can run as a job that you follow on the Jobs page.')">
                         <q-tooltip>{{ t('Asynchronous execution') }}</q-tooltip>
                       </q-icon>
-                      <q-icon v-if="(props.row.jobControlOptions || []).includes('sync-execute')" name="bolt" size="xs" class="q-mr-xs">
+                      <q-icon v-if="(props.row.jobControlOptions || []).includes('sync-execute')" name="bolt" size="xs" class="q-mr-xs" :data-help="t('Synchronous: the process can return its result directly in the answer.')">
                         <q-tooltip>{{ t('Synchronous execution') }}</q-tooltip>
                       </q-icon>
-                      <q-icon v-if="(props.row.jobControlOptions || []).includes('dismiss')" name="cancel" size="xs">
+                      <q-icon v-if="(props.row.jobControlOptions || []).includes('dismiss')" name="cancel" size="xs" :data-help="t('Dismissible: a running job of this process can be stopped.')">
                         <q-tooltip>{{ t('Jobs can be dismissed') }}</q-tooltip>
                       </q-icon>
                     </div>
@@ -820,14 +824,14 @@ const onClearSearch = async () => {
             {{ replaceTarget ? t('Replace process "{id}"', { id: replaceTarget }) : t('Add a Process') }}
           </div>
           <q-space />
-          <q-btn flat round dense icon="close" :disable="deploying" @click="closeDialog" />
+          <q-btn flat round dense icon="close" :disable="deploying" :aria-label="t('Close')" :data-help="t('Close this window without deploying.')" @click="closeDialog" />
         </q-card-section>
 
         <q-card-section class="q-pt-none">
           <q-tabs v-model="deployMode" dense align="left" class="text-grey-7" active-color="primary" indicator-color="primary" narrow-indicator>
-            <q-tab name="file" icon="upload_file" :label="t('Upload a .cwl file')" />
-            <q-tab name="paste" icon="content_paste" :label="t('Paste')" />
-            <q-tab name="url" icon="link" :label="t('From a URL')" />
+            <q-tab name="file" icon="upload_file" :label="t('Upload a .cwl file')" :data-help="t('Give the package as a file of your computer.')" />
+            <q-tab name="paste" icon="content_paste" :label="t('Paste')" :data-help="t('Give the package by pasting its text.')" />
+            <q-tab name="url" icon="link" :label="t('From a URL')" :data-help="t('Give the URL of the package: the server downloads it.')" />
           </q-tabs>
           <q-separator class="q-mb-md" />
 
@@ -839,6 +843,7 @@ const onClearSearch = async () => {
               :readonly="!!replaceTarget"
               :error="!!workflowError"
               :error-message="workflowError"
+              :data-help="replaceTarget ? t('Identifier of the process to replace. The package must contain a Workflow with this identifier.') : t('Identifier of the Workflow to deploy, when the package holds several. The process takes this identifier. Leave it empty to deploy the first Workflow.')"
               dense
               filled
               class="q-mb-md"
@@ -852,6 +857,7 @@ const onClearSearch = async () => {
                   accept=".cwl,.yaml,.yml,.json"
                   filled
                   clearable
+                  :data-help="t('Choose the .cwl, .yaml or .json file of the package. It is checked and its graph is shown below.')"
                   @update:model-value="onFileSelected"
                 >
                   <template #prepend><q-icon name="upload_file" /></template>
@@ -864,13 +870,14 @@ const onClearSearch = async () => {
                   type="textarea"
                   filled
                   autogrow
+                  :data-help="t('Paste the CWL package (YAML or JSON) here. It is checked and its graph is shown below.')"
                   input-style="min-height: 180px; max-height: 45vh; font-family: ui-monospace, monospace; font-size: 12px"
                 />
               </q-tab-panel>
               <q-tab-panel name="url" class="q-pa-none">
-                <q-input v-model="packageUrl" :label="t('URL of the CWL application package')" filled dense type="url" @blur="normalizePackageUrl">
+                <q-input v-model="packageUrl" :label="t('URL of the CWL application package')" filled dense type="url" :data-help="t('URL of the CWL package. Links to a GitHub or GitLab page are turned into links to the raw file.')" @blur="normalizePackageUrl">
                   <template #append>
-                    <q-btn flat dense icon="download" :label="t('Preview')" @click="loadPackageFromUrl">
+                    <q-btn flat dense icon="download" :label="t('Preview')" :data-help="t('Download the package in the browser to check it and see its graph before deploying.')" @click="loadPackageFromUrl">
                       <q-tooltip>{{ t('Fetch the package in the browser to review it before deploying') }}</q-tooltip>
                     </q-btn>
                   </template>
@@ -887,7 +894,7 @@ const onClearSearch = async () => {
                 <template #avatar><q-icon name="error" color="negative" /></template>
                 {{ cwlValidation.error }}
               </q-banner>
-              <div v-else class="row items-center q-gutter-xs">
+              <div v-else class="row items-center q-gutter-xs" :data-help="t('Summary of the package: valid or not, Workflow identifier, CWL class and version.')">
                 <q-chip dense color="positive" text-color="white" icon="check">{{ t('Valid CWL') }}</q-chip>
                 <q-chip v-if="cwlSummary?.id" dense outline color="primary">id: {{ cwlSummary.id }}</q-chip>
                 <q-chip v-if="cwlSummary?.cwlClass" dense outline color="grey-8">{{ cwlSummary.cwlClass }}</q-chip>
@@ -903,10 +910,11 @@ const onClearSearch = async () => {
             </div>
 
             <div class="row justify-end q-gutter-sm q-mt-md">
-              <q-btn flat :label="t('Cancel')" color="grey-8" :disable="deploying" @click="closeDialog" />
+              <q-btn flat :label="t('Cancel')" color="grey-8" :disable="deploying" :data-help="t('Close this window without deploying.')" @click="closeDialog" />
               <q-btn
                 type="submit"
                 :label="replaceTarget ? t('Replace') : t('Deploy')"
+                :data-help="replaceTarget ? t('Send the new package to the server to replace the process.') : t('Send the package to the server to deploy it as a new process.')"
                 color="primary"
                 :loading="deploying"
                 :disable="deployMode !== 'url' && ((!!cwlValidation && !cwlValidation.ok) || !!workflowError)"
@@ -940,6 +948,7 @@ const onClearSearch = async () => {
             <q-btn
               color="primary"
               :label="t('Download CWL')"
+              :data-help="t('Download the application package as a .cwl file.')"
               @click="downloadCWL"
             />
           </div>

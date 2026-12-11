@@ -9,6 +9,7 @@ import {
   ioEntries,
   ioType,
   isTranslationHeader,
+  processChips,
   processDescription,
   summarizeProvenance
 } from '../composables/utils/processMetadata'
@@ -150,5 +151,21 @@ describe('list and metadata helpers', () => {
     expect(isIsoDate('2024-01-02')).toBe(true)
     expect(isIsoDate('INESCTEC')).toBe(false)
     expect(formatUtcDateTime('2025-11-24T23:07:35Z', 'fr')).toBe('24/11/2025 23:07 UTC')
+  })
+  it('lists the version, execution modes and keywords of a process as chips', () => {
+    const t = (key: string) => `[${key}]`
+    expect(processChips({
+      version: '1.0.0',
+      jobControlOptions: ['async-execute', 'dismiss'],
+      keywords: ['oil spill', 'SAR']
+    }, t)).toEqual([
+      { label: 'v1.0.0' },
+      { label: '[Asynchronous]', icon: 'schedule' },
+      { label: '[Dismissible]', icon: 'cancel' },
+      { label: '#oil spill', outline: true },
+      { label: '#SAR', outline: true }
+    ])
+    expect(processChips({ jobControlOptions: ['sync-execute'] }, t)).toEqual([{ label: '[Synchronous]', icon: 'bolt' }])
+    expect(processChips(null, t)).toEqual([])
   })
 })

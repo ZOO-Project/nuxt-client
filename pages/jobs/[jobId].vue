@@ -3,7 +3,7 @@
     <div class="row justify-center">
       <div class="col-12" style="max-width: 1100px;">
         <q-breadcrumbs class="q-mb-sm text-grey-7">
-          <q-breadcrumbs-el :label="t('Jobs')" to="/jobs" icon="work" />
+          <q-breadcrumbs-el :label="t('Jobs')" to="/jobs" icon="work" :data-help="t('Go back to the list of jobs.')" />
           <q-breadcrumbs-el :label="shortId" />
         </q-breadcrumbs>
 
@@ -27,7 +27,7 @@
                 </div>
                 <div class="col" style="min-width: 0">
                   <div class="text-h5 text-weight-bold">
-                    <NuxtLink :to="`/processes/${job.processID}`" class="text-primary">{{ job.processID }}</NuxtLink>
+                    <NuxtLink :to="`/processes/${job.processID}`" class="text-primary" :data-help="t('Open the page of the process of this job, to run it again.')">{{ job.processID }}</NuxtLink>
                   </div>
                   <div class="text-caption text-grey-7 mono row items-center">
                     <span style="word-break: break-all">{{ job.jobID }}</span>
@@ -36,10 +36,10 @@
                 </div>
                 <!-- On phones the actions take their own line instead of overlapping the identifier. -->
                 <div class="col-12 col-sm-auto row items-center justify-end q-gutter-xs">
-                  <q-btn flat dense icon="refresh" :loading="loading" @click="load">
+                  <q-btn flat dense icon="refresh" :loading="loading" :aria-label="t('Refresh')" :data-help="t('Reload the status of this job.')" @click="load">
                     <q-tooltip>{{ t('Refresh') }}</q-tooltip>
                   </q-btn>
-                  <q-btn flat dense icon="link" @click="copyPageUrl">
+                  <q-btn flat dense icon="link" :aria-label="t('Copy the link to this page')" :data-help="t('Copy the address of this page, to share it or open it later.')" @click="copyPageUrl">
                     <q-tooltip>{{ t('Copy the link to this page') }}</q-tooltip>
                   </q-btn>
                   <q-btn
@@ -50,6 +50,7 @@
                     icon="cancel"
                     :label="t('Dismiss')"
                     :loading="deleting"
+                    :data-help="t('Stop this running job. You are asked to confirm.')"
                     @click="confirmDelete"
                   />
                   <q-btn
@@ -60,6 +61,7 @@
                     icon="delete"
                     :label="t('Delete')"
                     :loading="deleting"
+                    :data-help="t('Delete this job and its results from the server. You are asked to confirm.')"
                     @click="confirmDelete"
                   />
                 </div>
@@ -87,7 +89,7 @@
             <q-separator />
 
             <!-- Timeline -->
-            <q-card-section class="row q-col-gutter-md">
+            <q-card-section class="row q-col-gutter-md" :data-help="t('When the job was created, started, last updated and finished, and how long it ran.')">
               <div v-for="step in timeline" :key="step.key" class="col-6 col-md-3">
                 <div class="text-caption text-grey-7">{{ step.label }}</div>
                 <div class="text-body2" :title="step.iso || ''">{{ step.text || '—' }}</div>
@@ -121,7 +123,7 @@
           <!-- Links -->
           <JobLinksList :links="otherLinks" :title="t('Links')" :empty-text="t('No links')" group="links" />
 
-          <q-expansion-item dense icon="data_object" :label="t('Raw job document')" class="q-mb-lg">
+          <q-expansion-item dense icon="data_object" :label="t('Raw job document')" class="q-mb-lg" :data-help="t('Show the status document of the job as the server returns it (JSON).')">
             <JsonBlock :value="job" />
           </q-expansion-item>
         </template>

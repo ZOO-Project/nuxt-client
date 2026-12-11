@@ -19,8 +19,8 @@
           </span>
           <span class="text-caption q-ml-sm">{{ t('The documentation remains usable; the affected schemas are shown partially.') }}</span>
         </div>
-        <q-btn flat dense no-caps :label="showErrorDetails ? t('Hide details') : t('Details')" @click="showErrorDetails = !showErrorDetails" />
-        <q-btn flat dense round icon="close" @click="errorsHidden = true">
+        <q-btn flat dense no-caps :label="showErrorDetails ? t('Hide details') : t('Details')" :data-help="t('Show or hide the references of the OpenAPI document that could not be resolved.')" @click="showErrorDetails = !showErrorDetails" />
+        <q-btn flat dense round icon="close" :aria-label="t('Hide')" :data-help="t('Hide this warning.')" @click="errorsHidden = true">
           <q-tooltip>{{ t('Hide') }}</q-tooltip>
         </q-btn>
       </div>
