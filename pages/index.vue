@@ -11,6 +11,7 @@
           icon="help_outline"
           color="primary"
           :label="t('Help')"
+          :data-help="t('Open the help of this page: what it shows and how to use it.')"
           @click="helpVisible = true"
           class="q-mb-md"
         />
@@ -46,12 +47,13 @@
                 target="_blank"
                 class="text-primary"
                 style="text-decoration: underline"
+                :data-help="t('Open the license of this server in a new tab.')"
               >
                 {{ apiInfo.license.name }}
               </a>
             </div>
 
-            <div class="q-mt-md" v-if="apiInfo['x-keywords']">
+            <div class="q-mt-md" v-if="apiInfo['x-keywords']" :data-help="t('Keywords that describe this server.')">
               <div class="text-subtitle2 q-mb-xs">{{ t('Keywords') }}:</div>
               <q-chip
                 v-for="(kw, i) in apiInfo['x-keywords']"
@@ -72,7 +74,7 @@
               <div class="q-mt-sm">
                 {{ t('Email') }}:
                 <a :href="`mailto:${apiInfo['x-ows-servicecontact'].addressElectronicMailAddress}`"
-                   class="text-primary">
+                   class="text-primary" :data-help="t('Write to the contact of this service with your email application.')">
                   {{ apiInfo['x-ows-servicecontact'].addressElectronicMailAddress }}
                 </a>
               </div>
@@ -87,7 +89,9 @@
           </q-card-section>
         </q-card>
 
-              <q-card v-if="landingLinks.length" class="q-pa-md q-mb-md">
+        <ConformanceBadges />
+
+        <q-card v-if="landingLinks.length" class="q-pa-md q-mb-md">
           <q-card-section>
             <div class="text-h6">{{ t('Available Links') }}</div>
 
@@ -103,6 +107,7 @@
                   :href="link.href"
                   target="_blank"
                   class="hoverable-link text-primary"
+                  :data-help="t('Open this resource of the server API in a new tab.')"
                 >
                 <q-item-section>
                   {{ getReadableLinkText(link) }}
@@ -127,9 +132,10 @@ import { useI18n } from 'vue-i18n'
 import HelpDialog from '../components/help/HelpDialog.vue'
 import HomepageHelp from '../components/help/HomepageHelp.js'
 import MarkdownIt from 'markdown-it'
+import ConformanceBadges from '~/components/common/ConformanceBadges.vue'
 
 const { locale, t } = useI18n()
-const { buildOgcApiUrl, getFetchOptions } = useOgcApiServer()
+const { buildOgcApiUrl, getFetchOptions, waitUntilReady } = useOgcApiServer()
 
 const landingLinks = ref<any[]>([])
 const apiInfo = ref<any>(null)
@@ -152,6 +158,7 @@ const renderedDescription = computed(() => {
 const fetchLandingAndApiInfo = async () => {
   loading.value = true
   try {
+    await waitUntilReady()
     const fetchOptions = getFetchOptions(locale.value)
 
     const landingUrl = await buildOgcApiUrl('/', { acceptLanguage: locale.value })
