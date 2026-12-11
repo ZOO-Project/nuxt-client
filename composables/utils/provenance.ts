@@ -11,6 +11,9 @@
  * With the description of the process, its application package (CWL) and the results of the
  * job, they give a W3C PROV view: data (inputs, results), activities (the steps) and agents
  * (who launched the job, the process, its authors, the workflow engine).
+ *
+ * When the server serves the provenance of the job itself (OGC API - Processes - Part 5), the
+ * same view is built from its documents instead: see provPart5.ts.
  */
 import { parseCwl, toArray } from './cwlGraph'
 import { summarizeProvenance } from './processMetadata'
@@ -34,6 +37,10 @@ export interface ProvStep {
   image?: string
   /** Step added around the workflow by the platform (stage-in, stage-out) */
   platform: boolean
+  /** Times the step ran (scattered steps), when more than once */
+  runs?: number
+  /** Activity of a sub-workflow whose steps can be shown (Part 5 provenance) */
+  subworkflow?: string
 }
 
 export interface ProvInput {
@@ -41,6 +48,15 @@ export interface ProvInput {
   title?: string
   description?: string
   type?: string
+  /** Value the job received (Part 5 provenance): a literal, or the members of an array */
+  value?: string
+  values?: string[]
+  /** A secret (key, password, token): its value is never kept */
+  secret?: boolean
+  /** Parameter of the platform (stage-in, stage-out), hidden by default */
+  platform?: boolean
+  /** Not recorded as an input of the run: deduced from what its steps used */
+  inferred?: boolean
 }
 
 export interface ProvResult {
@@ -54,10 +70,14 @@ export interface ProvResult {
   mediaType?: string
   /** STAC item holding the file */
   itemId?: string
+  /** Literal value of an output that is not a link */
+  value?: string
+  /** SHA-1 of the content (Part 5 provenance) */
+  sha1?: string
 }
 
 export interface ProvAgent {
-  kind: 'user' | 'process' | 'author' | 'engine'
+  kind: 'user' | 'process' | 'author' | 'platform' | 'engine'
   name: string
   detail?: string
 }
@@ -87,17 +107,22 @@ export interface JobProvenance {
   finished?: string
   /** Namespace (user) of the run folder, e.g. `anonymous` */
   namespace?: string
-  folderUrl: string
-  reportHref: string
-  outputsHref: string
+  /** `files`: the run folder of the job; `part5`: the provenance served by the server */
+  source: 'files' | 'part5'
+  folderUrl?: string
+  reportHref?: string
+  outputsHref?: string
   agents: ProvAgent[]
   inputs: ProvInput[]
   steps: ProvStep[]
   results: ProvResult[]
   edges: ProvEdge[]
   totals: UsageTotals
-  /** Where the links between the steps come from: the CWL package, or the times of the steps */
-  wiring: 'package' | 'times'
+  /**
+   * Where the links between the steps come from: observed in the provenance served by the
+   * server, the CWL package, or the times of the steps
+   */
+  wiring: 'observed' | 'package' | 'times'
 }
 
 export const inputKey = (id: string) => `input:${id}`
@@ -542,13 +567,7 @@ export function buildJobProvenance(sources: ProvenanceSources): JobProvenance | 
   const agents: ProvAgent[] = []
   if (folder.namespace) agents.push({ kind: 'user', name: folder.namespace })
   if (processId) agents.push({ kind: 'process', name: processId, detail: text(process?.version) })
-  const metadata = summarizeProvenance(process?.metadata)
-  const organizations = metadata.organizations.map((org) => org.name).filter(Boolean)
-  if (metadata.authors.length) {
-    for (const author of metadata.authors.slice(0, 3)) agents.push({ kind: 'author', name: author.name, detail: organizations[0] })
-  } else if (organizations.length) {
-    agents.push({ kind: 'author', name: organizations[0] })
-  }
+  agents.push(...processAuthors(process))
   agents.push({ kind: 'engine', name: 'Calrissian' })
 
   const order = (step: ProvStep) => (Number.isNaN(time(step.start)) ? Number.MAX_SAFE_INTEGER : time(step.start))
@@ -563,6 +582,7 @@ export function buildJobProvenance(sources: ProvenanceSources): JobProvenance | 
     started: text(job?.started),
     finished: text(job?.finished),
     namespace: folder.namespace,
+    source: 'files',
     folderUrl: folder.folderUrl,
     reportHref: `${folder.folderUrl}/report.json`,
     outputsHref: `${folder.folderUrl}/output.json`,
@@ -574,6 +594,16 @@ export function buildJobProvenance(sources: ProvenanceSources): JobProvenance | 
     totals: usage.totals,
     wiring: wiring ? 'package' : 'times'
   }
+}
+
+/** Authors of the package of a process (at most three), else its organisation. */
+export function processAuthors(process: any): ProvAgent[] {
+  const metadata = summarizeProvenance(process?.metadata)
+  const organizations = metadata.organizations.map((org) => org.name).filter(Boolean)
+  if (metadata.authors.length) {
+    return metadata.authors.slice(0, 3).map((author) => ({ kind: 'author', name: author.name, detail: organizations[0] }))
+  }
+  return organizations.length ? [{ kind: 'author', name: organizations[0] }] : []
 }
 
 /** Results drawn in the graph: the outputs and the first files; the others are grouped in one node. */
@@ -604,6 +634,10 @@ export interface NodeLabel {
   kind: 'input' | 'step' | 'output' | 'file' | 'more'
   status?: string
   platform?: boolean
+  /** A sub-workflow whose steps can be opened */
+  nested?: boolean
+  /** A long title, in a smaller font */
+  compact?: boolean
 }
 
 export interface LayoutNode {
@@ -778,7 +812,7 @@ const qualified = (name: string) => ({ $: name, type: 'prov:QUALIFIED_NAME' })
 export function toProvJson(prov: JobProvenance, apiRoot?: string): Record<string, any> {
   const root = apiRoot ? apiRoot.replace(/\/+$/, '') : ''
   const prefix: Record<string, string> = {
-    run: `${prov.folderUrl}/`,
+    run: prov.folderUrl ? `${prov.folderUrl}/` : `urn:zoo-project:run:${prov.jobId}/`,
     schema: 'https://schema.org/',
     zoo: 'urn:zoo-project:provenance:'
   }

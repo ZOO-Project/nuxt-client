@@ -74,6 +74,20 @@
   downloads the provenance as a W3C PROV-JSON document. Hidden for jobs without these files.
   New `components/jobs/JobProvenancePanel.vue`, `ProvenanceGraph.vue` and
   `composables/utils/provenance.ts` (unit tested).
+- Job page: the **Provenance** card reads the provenance the server serves, when it declares
+  OGC API - Processes - Part 5 (draft): `GET /jobs/{jobId}/prov` (PROV-JSON) for successful
+  jobs, then the documents of the sub-workflows it references (`prov:has_provenance`), served
+  by ZOO-Project-DRU at `/jobs/{jobId}/prov/{provDocument}`. The links are then observed (what
+  each step used and generated) and the inputs show their values. A sub-workflow opens on
+  double-click or with **Show its steps**, with a trail to go back; scattered steps are grouped
+  (`node_crop ×4`), and the input of each iteration, which the engine does not record, is
+  deduced from what the steps used. The parameters of the stage-in and stage-out steps are
+  hidden by default. Secrets (keys, passwords, tokens) are never shown, and **Export** downloads
+  the document in one of its six formats with their values masked. `report.json` and the logs
+  still add CPU, memory, exit code and log lines when the job has them; otherwise, and for
+  failed jobs, the card is built from these files as before. Follows the worked example of
+  Annex E.2.3 of the OGC OSPD 2026 report. New `composables/utils/provPart5.ts`, tested on the
+  documents of a real `cwltool --provenance` run (`tests/data/part5`).
 
 ### Security
 - Dependencies: `npm audit` went from 80 findings (11 critical, 36 high) to 8 moderate ones that

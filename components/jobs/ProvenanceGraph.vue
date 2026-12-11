@@ -34,6 +34,7 @@
       :title="labels[node.key]?.tooltip || labels[node.key]?.title"
       :data-help="t('Show the details of this element below the graph: its times, the files it used or produced, its log.')"
       @click="emit('select', node.key)"
+      @dblclick="labels[node.key]?.nested && emit('open', node.key)"
     >
       <span class="prov-node__title">{{ labels[node.key]?.title || node.key }}</span>
       <span v-if="labels[node.key]?.caption" class="prov-node__caption">{{ labels[node.key]?.caption }}</span>
@@ -47,7 +48,7 @@ import { useI18n } from 'vue-i18n'
 import type { GraphLayout, LayoutEdge, LayoutNode, NodeLabel } from '~/composables/utils/provenance'
 
 const props = defineProps<{ layout: GraphLayout; labels: Record<string, NodeLabel>; selected?: string | null }>()
-const emit = defineEmits<{ (e: 'select', key: string): void }>()
+const emit = defineEmits<{ (e: 'select', key: string): void; (e: 'open', key: string): void }>()
 const { t } = useI18n()
 const uid = `prov-${useId()}`.replace(/[^a-zA-Z0-9_-]/g, '')
 
@@ -66,7 +67,9 @@ const nodeClasses = (node: LayoutNode) => {
       'prov-node--selected': props.selected === node.key,
       'prov-node--failed': label?.status === 'failed',
       'prov-node--skipped': label?.status === 'skipped',
-      'prov-node--platform': label?.platform
+      'prov-node--platform': label?.platform,
+      'prov-node--nested': label?.nested,
+      'prov-node--compact': label?.compact
     }
   ]
 }
@@ -199,12 +202,25 @@ body.body--dark .job-provenance {
   border: 2px solid var(--prov-active);
   box-shadow: 0 0 0 4px var(--prov-ring);
 }
+/* A sub-workflow: a stack of steps that can be opened. */
+.prov-node--nested {
+  box-shadow: 4px 4px 0 -1px var(--prov-step-bg), 4px 4px 0 0 var(--prov-step-border);
+}
+.prov-node--nested:hover {
+  box-shadow: 4px 4px 0 -1px var(--prov-step-bg), 4px 4px 0 0 var(--prov-step-border), 0 0 0 3px var(--prov-ring);
+}
+.prov-node--nested.prov-node--selected {
+  box-shadow: 4px 4px 0 -1px var(--prov-step-bg), 4px 4px 0 0 var(--prov-active), 0 0 0 4px var(--prov-ring);
+}
 .prov-node__title {
   font-weight: 700;
   line-height: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.prov-node--compact .prov-node__title {
+  font-size: 12px;
 }
 .prov-node__caption {
   font-size: 12px;

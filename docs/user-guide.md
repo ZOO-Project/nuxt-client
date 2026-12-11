@@ -149,21 +149,39 @@ them at once.
   image preview when the reference is an image), GeoJSON features or bounding boxes drawn on a
   map, nested documents as JSON. The raw results document is available at the bottom. For
   failed jobs the exception document returned by the server is shown as an error banner.
-- **Provenance** (CWL jobs, successful or failed): a graph of what the job used and produced,
-  read from the files the server keeps next to the step logs (`report.json`, `output.json`).
-  - *Agents*: who launched the job (the namespace of its files), the process and its version,
-    the authors of its application package, the workflow engine (Calrissian).
-  - *Graph*, left to right: the inputs (the server does not keep their values), the steps of
-    the workflow (start time and duration; failed steps in red, steps that did not run faded,
-    steps added by the platform such as `stage_out_0` dashed), the results (the outputs of the
-    workflow and the files of the STAC items). The links come from the application package
-    when the server gives it; otherwise they are deduced from the start and finish times of the
-    steps, and a line under the agents says so (processes deployed without an account, known
-    server issue).
-  - *Details*: click a node to see its times, CPU, memory, exit code, container image, what it
-    used and produced, and the last lines of its log; click a related element to select it.
-  - **PROV-JSON** downloads the provenance as a W3C PROV-JSON document; the full-screen button
-    shows the card alone.
+- **Provenance** (CWL jobs, successful or failed): a graph of what the job used and produced.
+  It comes from one of two sources, named under the title of the card:
+  - *The provenance the server serves*, when it declares OGC API - Processes - Part 5 and the
+    job succeeded: the W3C PROV documents of the job (`/jobs/{jobId}/prov`) and of its
+    sub-workflows. The links between the steps are observed, and the inputs show their values.
+  - *The files the server keeps next to the step logs* (`report.json`, `output.json`) for the
+    other jobs, failed ones included. The server does not keep the values of the inputs there.
+
+  What the card shows:
+  - *Agents*: who launched the job, the process and its version, the authors of its
+    application package, the software of the platform (ZOO-Project-DRU, its runner) and the
+    workflow engine.
+  - *Graph*, left to right: the inputs, the steps of the workflow (start time and duration;
+    failed steps in red, steps that did not run faded, steps added by the platform such as
+    `stage_out_0` dashed), the results (the outputs of the workflow and the files of the STAC
+    items). With the files of the job, the links come from the application package when the
+    server gives it; otherwise they are deduced from the start and finish times of the steps,
+    and a line under the agents says so (processes deployed without an account, known server
+    issue).
+  - *Sub-workflows* (served provenance): drawn as a stack; double-click one, or use **Show its
+    steps**, to see its own inputs, steps and results. The trail above the graph goes back up.
+    A step that ran several times (scatter) shows `×N`; an input marked *Deduced* was not
+    recorded for the run, only used by its steps (the item of each scatter iteration).
+  - *Platform parameters*: the parameters of the stage-in and stage-out steps (S3 endpoint,
+    region, credentials) are hidden; the switch above the graph shows them. The value of a
+    secret (key, password, token) is never shown.
+  - *Details*: click a node to see its times, CPU, memory, exit code, container image, the
+    values of an input, what it used and produced, and the last lines of its log; click a
+    related element to select it.
+  - **Export** downloads the document the server serves, in one of its six formats (PROV-JSON,
+    PROV-JSONLD, PROV-XML, PROV-N, Turtle, N-Triples), with the secrets masked; built from the
+    files of the job, **PROV-JSON** downloads the graph as a W3C PROV-JSON document. The
+    full-screen button shows the card alone.
 - **Logs**: links of relation `related` (or plain text) published by the server, such as the
   per-step logs of CWL workflows, can be expanded inline.
 - **Links**: every other link of the job (status location, results location...).

@@ -110,8 +110,10 @@
             :links="job.links"
           />
 
-          <!-- Provenance (CWL jobs: the server keeps report.json next to the step logs) -->
-          <JobProvenancePanel v-if="(isSuccessful || isFailed) && hasRunFolder" :job="job" />
+          <!-- Provenance: served by the server (Part 5) for successful jobs, else built from the
+               files the server keeps next to the step logs of CWL jobs (report.json). The panel
+               hides itself when the job has neither. -->
+          <JobProvenancePanel v-if="isSuccessful || (isFailed && hasRunFolder)" :job="job" />
 
           <!-- Logs -->
           <JobLinksList
