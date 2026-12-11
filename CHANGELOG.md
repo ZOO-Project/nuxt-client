@@ -52,6 +52,13 @@
   the server writes for untitled inputs are hidden, and long descriptions stay on four lines
   in the list. New `components/processes/ProcessPreview.vue`, `MetadataValue.vue` and
   `composables/utils/processMetadata.ts` (unit tested).
+- Help mode: a **?** button in the header (both layouts). While it is on, hovering or focusing
+  a control shows what it does, for every button, field, tab, link and table control of every
+  page and dialog, and for the controls drawn by Quasar tables, Leaflet/Geoman maps and
+  Swagger UI (CSS rules in `composables/utils/helpMode.ts`). Our controls carry a translated
+  `data-help` attribute; Esc leaves the mode. English and French texts; unit tests check the
+  resolution, the bubble placement and that every help text is translated. New
+  `components/help/HelpModeButton.vue`, `HelpModeLayer.vue` and `composables/useHelpMode.ts`.
 - Process page: the metadata use the new display of the processes list (provenance line,
   **All metadata** with every field, schema.org metadata and full JSON) instead of the old
   *Additional Metadata* block. The panel is a shared component,

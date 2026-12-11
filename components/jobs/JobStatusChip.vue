@@ -6,6 +6,7 @@
     dense
     square
     class="job-status-chip"
+    :data-help="t('Status of the job: accepted (waiting), running, successful, failed or dismissed (stopped).')"
   >
     {{ label }}
   </q-chip>

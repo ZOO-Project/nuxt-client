@@ -1,6 +1,6 @@
 <template>
   <div class="process-metadata">
-    <div class="process-metadata__summary">
+    <div class="process-metadata__summary" :data-help="t('Authors and organizations of the process, from its schema.org metadata.')">
       <span class="process-metadata__label">{{ summaryParts.length ? t('Provenance') : t('Metadata') }}</span>
       <span v-for="(part, index) in summaryParts" :key="index" class="process-metadata__part">{{ part }}</span>
       <q-space />
@@ -13,7 +13,7 @@
         :label="detailsOpen ? t('Hide metadata') : t('All metadata')"
         :aria-expanded="detailsOpen ? 'true' : 'false'"
         :disable="loading"
-       
+        :data-help="t('Show or hide every field the server gives for this process: description, links and schema.org metadata.')"
         @click="detailsOpen = !detailsOpen"
       />
     </div>
@@ -46,7 +46,7 @@
             <dd>
               <div v-for="(link, index) in source.links" :key="index" class="process-metadata__link">
                 <span class="process-metadata__muted">{{ termOf(link.rel || '') }}</span>
-                <a :href="link.href" target="_blank" rel="noopener" class="text-primary">{{ link.title || link.href }}</a>
+                <a :href="link.href" target="_blank" rel="noopener" class="text-primary" :data-help="t('Open this link of the process description in a new tab.')">{{ link.title || link.href }}</a>
                 <span v-if="link.type" class="process-metadata__muted">{{ link.type }}</span>
               </div>
             </dd>
@@ -72,7 +72,7 @@
         </dl>
       </section>
 
-      <q-expansion-item dense dense-toggle icon="data_object" :label="t('Full JSON document')" class="process-metadata__json">
+      <q-expansion-item dense dense-toggle icon="data_object" :label="t('Full JSON document')" class="process-metadata__json" :data-help="t('Show the full description of the process as the server returns it (JSON).')">
         <JsonBlock :value="source" max-height="420px" />
       </q-expansion-item>
     </div>

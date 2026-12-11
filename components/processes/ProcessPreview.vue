@@ -20,19 +20,19 @@
           <p v-if="description" class="process-preview__description">{{ description }}</p>
 
           <div class="process-preview__actions">
-            <q-btn unelevated no-caps color="primary" icon="play_arrow" :label="t('Execute')" @click="emit('execute')" />
-            <q-btn outline no-caps color="primary" :label="t('Jobs')" @click="emit('jobs')" />
-            <q-btn v-if="process.mutable" outline no-caps color="primary" :label="t('CWL package')" @click="emit('package')" />
-            <q-btn v-if="process.mutable" flat round dense icon="more_vert" :aria-label="t('More actions')">
+            <q-btn unelevated no-caps color="primary" icon="play_arrow" :label="t('Execute')" :data-help="t('Open the page of this process to fill in its inputs and run it.')" @click="emit('execute')" />
+            <q-btn outline no-caps color="primary" :label="t('Jobs')" :data-help="t('Show the jobs of this process.')" @click="emit('jobs')" />
+            <q-btn v-if="process.mutable" outline no-caps color="primary" :label="t('CWL package')" :data-help="t('Show the application package (CWL) of this process, and download it.')" @click="emit('package')" />
+            <q-btn v-if="process.mutable" flat round dense icon="more_vert" :aria-label="t('More actions')" :data-help="t('More actions on this deployed process: replace or delete it.')">
               <q-tooltip>{{ t('More actions') }}</q-tooltip>
               <q-menu anchor="bottom right" self="top right">
                 <q-list dense style="min-width: 180px">
-                  <q-item v-close-popup clickable @click="emit('replace')">
+                  <q-item v-close-popup clickable :data-help="t('Replace this process with a new version of its package. Its identifier stays the same.')" @click="emit('replace')">
                     <q-item-section avatar><q-icon name="published_with_changes" /></q-item-section>
                     <q-item-section>{{ t('Replace') }}</q-item-section>
                   </q-item>
                   <q-separator />
-                  <q-item v-close-popup clickable @click="emit('delete')">
+                  <q-item v-close-popup clickable :data-help="t('Delete this deployed process from the server. You are asked to confirm.')" @click="emit('delete')">
                     <q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section>
                     <q-item-section class="text-negative">{{ t('Delete') }}</q-item-section>
                   </q-item>
@@ -41,7 +41,7 @@
             </q-btn>
           </div>
 
-          <div v-if="chips.length" class="process-preview__chips">
+          <div v-if="chips.length" class="process-preview__chips" :data-help="t('Version, execution modes and keywords of the process.')">
             <q-chip v-for="chip in chips" :key="chip.label" dense square :outline="chip.outline" :icon="chip.icon" class="q-ml-none">
               {{ chip.label }}
             </q-chip>
@@ -51,7 +51,7 @@
             <q-skeleton type="text" width="40%" />
             <q-skeleton type="rect" height="120px" />
           </div>
-          <div v-else class="process-preview__io">
+          <div v-else class="process-preview__io" :data-help="t('Inputs the process expects and outputs it returns, with their type. Required inputs must be filled in to run it.')">
             <section v-for="group in ioGroups" :key="group.kind" :aria-label="group.title" class="process-preview__group">
               <h4 class="process-preview__heading">{{ group.title }} · {{ group.items.length }}</h4>
               <p v-if="!group.items.length" class="process-preview__empty">{{ group.empty }}</p>

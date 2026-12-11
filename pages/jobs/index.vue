@@ -4,12 +4,12 @@
       <div class="col-12 q-pa-md" style="max-width: 1280px;">
         <div class="row items-center q-mb-sm">
           <div class="text-h4 text-weight-bold">{{ t('Jobs List') }}</div>
-          <q-btn flat icon="help_outline" color="primary" :label="t('Help')" class="q-ml-sm" @click="helpVisible = true" />
+          <q-btn flat icon="help_outline" color="primary" :label="t('Help')" class="q-ml-sm" :data-help="t('Open the help of this page: what it shows and how to use it.')" @click="helpVisible = true" />
           <q-space />
-          <q-toggle v-model="autoRefresh" :label="t('Auto-refresh')" dense class="q-mr-md">
+          <q-toggle v-model="autoRefresh" :label="t('Auto-refresh')" dense class="q-mr-md" :data-help="t('Reload the list every few seconds while jobs are running.')">
             <q-tooltip>{{ t('Reload the list every few seconds while jobs are running') }}</q-tooltip>
           </q-toggle>
-          <q-btn flat dense icon="refresh" :loading="loading" @click="refresh">
+          <q-btn flat dense icon="refresh" :loading="loading" :aria-label="t('Refresh')" :data-help="t('Reload the list of jobs now.')" @click="refresh">
             <q-tooltip>{{ t('Refresh') }}</q-tooltip>
           </q-btn>
         </div>
@@ -43,6 +43,7 @@
                 clearable
                 use-chips
                 :label="t('Status')"
+                :data-help="t('Show only the jobs with these statuses.')"
               >
                 <template #option="scope">
                   <q-item v-bind="scope.itemProps">
@@ -64,11 +65,12 @@
                 use-input
                 input-debounce="200"
                 :label="t('Process')"
+                :data-help="t('Show only the jobs of this process. Type to search in the list.')"
                 @filter="filterProcesses"
               />
             </div>
             <div class="col-12 col-md-4">
-              <q-input v-model="search" dense filled clearable debounce="300" :label="t('Search in this page (job ID, message)')">
+              <q-input v-model="search" dense filled clearable debounce="300" :label="t('Search in this page (job ID, message)')" :data-help="t('Filter the jobs shown on this page by job ID or message.')">
                 <template #prepend><q-icon name="search" /></template>
               </q-input>
             </div>
@@ -80,6 +82,7 @@
                 dense
                 icon="delete"
                 :label="t('Delete selected ({n})', { n: selected.length })"
+                :data-help="t('Delete the selected jobs from the server. You are asked to confirm.')"
                 @click="confirmDeleteSelected"
               />
             </div>
@@ -125,7 +128,7 @@
 
           <template #body-cell-processID="props">
             <q-td :props="props">
-              <NuxtLink :to="`/processes/${props.row.processID}`" class="text-primary" @click.stop>
+              <NuxtLink :to="`/processes/${props.row.processID}`" class="text-primary" :data-help="t('Open the page of this process.')" @click.stop>
                 {{ props.row.processID }}
               </NuxtLink>
             </q-td>
@@ -133,7 +136,7 @@
 
           <template #body-cell-created="props">
             <q-td :props="props">
-              <span>{{ formatDateTime(props.row.created, locale) }}</span>
+              <span :data-help="t('Date and time the job was created. The exact time is in the tooltip.')">{{ formatDateTime(props.row.created, locale) }}</span>
               <q-tooltip>{{ relativeTime(props.row.created, now, locale) }} · {{ props.row.created }}</q-tooltip>
             </q-td>
           </template>
@@ -150,7 +153,7 @@
 
           <template #body-cell-actions="props">
             <q-td :props="props" class="text-right" @click.stop>
-              <q-btn flat dense round icon="visibility" @click="viewJob(props.row)">
+              <q-btn flat dense round icon="visibility" :aria-label="t('View')" :data-help="t('Open the page of this job: status, results and logs.')" @click="viewJob(props.row)">
                 <q-tooltip>{{ t('View') }}</q-tooltip>
               </q-btn>
               <q-btn
@@ -162,6 +165,8 @@
                 :href="resultsHref(props.row)"
                 target="_blank"
                 rel="noopener"
+                :aria-label="t('Open results')"
+                :data-help="t('Open the results of this job, as the server returns them, in a new tab.')"
               >
                 <q-tooltip>{{ t('Open results') }}</q-tooltip>
               </q-btn>
@@ -171,6 +176,8 @@
                 round
                 :icon="isActiveStatus(props.row.status) ? 'cancel' : 'delete'"
                 color="negative"
+                :aria-label="isActiveStatus(props.row.status) ? t('Dismiss') : t('Delete')"
+                :data-help="isActiveStatus(props.row.status) ? t('Stop this running job. You are asked to confirm.') : t('Delete this job and its results from the server. You are asked to confirm.')"
                 @click="confirmDelete(props.row)"
               >
                 <q-tooltip>{{ isActiveStatus(props.row.status) ? t('Dismiss') : t('Delete') }}</q-tooltip>

@@ -2,8 +2,8 @@
 
 The WebUI talks to one OGC API - Processes server (the *ZOO-Project*). The header shows the
 navigation tabs discovered from the server's landing page (Home, Swagger, Conformance,
-Processes, Jobs), the settings menu (language, dark mode, layout) and the login button when an
-OpenID Connect provider is configured. A thin yellow progress bar at the very top of the window
+Processes, Jobs), the **?** button of the help mode, the settings menu (language, dark mode,
+layout) and the login button when an OpenID Connect provider is configured. A thin yellow progress bar at the very top of the window
 shows that a page is loading or that the server is being called.
 
 ## Signing in
@@ -160,6 +160,16 @@ them at once.
 from Swagger carry your token. The document is assembled by the UI server before display so
 that the OGC schema files it references (CQL2 filters of collection values, for instance) are
 resolved correctly. **Conformance** lists the conformance classes declared by the server.
+
+## Help mode
+
+The **?** button of the header turns the help mode on. While it is on, hovering a control (or
+moving the keyboard focus to it) outlines it and shows what it does: every button, field, tab,
+link and table control of every page and dialog, including the controls drawn by the tables
+(sorting, pagination), the maps (zoom, drawing tools of the bounding box) and Swagger UI. The
+controls that have an explanation are marked with a dashed outline. Click **?** again, the
+**Leave help mode** button of the banner, or press Esc (once any open dialog or menu is closed)
+to leave it. The texts follow the language of the interface.
 
 ## Settings
 

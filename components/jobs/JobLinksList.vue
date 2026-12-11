@@ -14,6 +14,7 @@
         dense
         expand-icon-toggle
         :model-value="false"
+        :data-help="t('Click the arrow to show the content of this link here.')"
         @show="loadContent(index, link)"
       >
         <template #header>
@@ -27,7 +28,7 @@
           <q-item-section side>
             <div class="row items-center no-wrap">
               <CopyButton :text="link.href" :label="t('Copy link')" />
-              <q-btn flat dense round icon="open_in_new" :href="link.href" target="_blank" rel="noopener" @click.stop>
+              <q-btn flat dense round icon="open_in_new" :href="link.href" target="_blank" rel="noopener" :aria-label="t('Open in a new tab')" :data-help="t('Open this link in a new tab.')" @click.stop>
                 <q-tooltip>{{ t('Open in a new tab') }}</q-tooltip>
               </q-btn>
             </div>

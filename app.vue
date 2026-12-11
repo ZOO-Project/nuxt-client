@@ -1,6 +1,7 @@
 <template>
   <LoadingBar />
   <component :is="layoutComponent" />
+  <HelpModeLayer />
 </template>
 
 <script setup lang="ts">
@@ -19,6 +20,7 @@ import 'leaflet.pm/dist/leaflet.pm.css'
 import DefaultLayout from '~/layouts/Default.vue'
 import QuasarLayout from '~/layouts/quasar.vue'
 import LoadingBar from '~/components/common/LoadingBar.vue'
+import HelpModeLayer from '~/components/help/HelpModeLayer.vue'
 
 const layoutStore = useLayoutStore()
 
