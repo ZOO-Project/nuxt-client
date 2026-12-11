@@ -63,6 +63,17 @@
   **All metadata** with every field, schema.org metadata and full JSON) instead of the old
   *Additional Metadata* block. The panel is a shared component,
   `components/processes/ProcessMetadataPanel.vue`.
+- Job page: **Provenance** card for CWL jobs, drawn as a graph (W3C PROV): the inputs, the
+  steps that ran and the results, with the agents (who launched the job, the process and its
+  version, the authors of its package, the workflow engine). It is built from the files the
+  server keeps next to the step logs: `report.json` (Calrissian usage report: times, CPU,
+  memory, exit code of each step) and `output.json`, with the results, the process description
+  and, when the server gives it, the application package for the real links between the steps
+  (otherwise they are deduced from the times, and the card says so). Clicking a node shows its
+  details and the last lines of its log; a failed step is selected first. **PROV-JSON**
+  downloads the provenance as a W3C PROV-JSON document. Hidden for jobs without these files.
+  New `components/jobs/JobProvenancePanel.vue`, `ProvenanceGraph.vue` and
+  `composables/utils/provenance.ts` (unit tested).
 
 ### Security
 - Dependencies: `npm audit` went from 80 findings (11 critical, 36 high) to 8 moderate ones that

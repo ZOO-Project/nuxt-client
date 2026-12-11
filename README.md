@@ -30,7 +30,8 @@ with the cloud-optimized GeoTIFF and PNG assets listed underneath.*
   WebSocket notifications, dismiss a running job.
 - **Jobs**: server-side pagination, filters by status and process, auto-refresh while jobs run,
   status chips, durations, bulk delete. Job page with timeline, progress, results (JSON, links,
-  images, GeoJSON/bounding boxes on a map), logs published by the server and raw documents.
+  images, GeoJSON/bounding boxes on a map), provenance graph of CWL jobs (inputs, steps, results
+  and agents, PROV-JSON export), logs published by the server and raw documents.
 - **Swagger UI** on the server's OpenAPI document, bundled server side so that the external OGC
   schemas it references resolve correctly, and the **conformance** page.
 - **Authentication** with any OpenID Connect provider (Keycloak layout). Works fully anonymously

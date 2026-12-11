@@ -149,6 +149,21 @@ them at once.
   image preview when the reference is an image), GeoJSON features or bounding boxes drawn on a
   map, nested documents as JSON. The raw results document is available at the bottom. For
   failed jobs the exception document returned by the server is shown as an error banner.
+- **Provenance** (CWL jobs, successful or failed): a graph of what the job used and produced,
+  read from the files the server keeps next to the step logs (`report.json`, `output.json`).
+  - *Agents*: who launched the job (the namespace of its files), the process and its version,
+    the authors of its application package, the workflow engine (Calrissian).
+  - *Graph*, left to right: the inputs (the server does not keep their values), the steps of
+    the workflow (start time and duration; failed steps in red, steps that did not run faded,
+    steps added by the platform such as `stage_out_0` dashed), the results (the outputs of the
+    workflow and the files of the STAC items). The links come from the application package
+    when the server gives it; otherwise they are deduced from the start and finish times of the
+    steps, and a line under the agents says so (processes deployed without an account, known
+    server issue).
+  - *Details*: click a node to see its times, CPU, memory, exit code, container image, what it
+    used and produced, and the last lines of its log; click a related element to select it.
+  - **PROV-JSON** downloads the provenance as a W3C PROV-JSON document; the full-screen button
+    shows the card alone.
 - **Logs**: links of relation `related` (or plain text) published by the server, such as the
   per-step logs of CWL workflows, can be expanded inline.
 - **Links**: every other link of the job (status location, results location...).

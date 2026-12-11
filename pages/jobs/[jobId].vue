@@ -110,6 +110,9 @@
             :links="job.links"
           />
 
+          <!-- Provenance (CWL jobs: the server keeps report.json next to the step logs) -->
+          <JobProvenancePanel v-if="(isSuccessful || isFailed) && hasRunFolder" :job="job" />
+
           <!-- Logs -->
           <JobLinksList
             v-if="logLinks.length"
@@ -145,6 +148,7 @@ import { useQuasar, copyToClipboard } from 'quasar'
 import JobStatusChip from '~/components/jobs/JobStatusChip.vue'
 import JobResultsPanel from '~/components/jobs/JobResultsPanel.vue'
 import JobLinksList from '~/components/jobs/JobLinksList.vue'
+import JobProvenancePanel from '~/components/jobs/JobProvenancePanel.vue'
 import CopyButton from '~/components/common/CopyButton.vue'
 import JsonBlock from '~/components/common/JsonBlock.vue'
 import {
@@ -157,6 +161,7 @@ import {
   normalizeStatus
 } from '~/composables/utils/jobs'
 import { errorSummary } from '~/composables/utils/ogcError'
+import { jobRunFolder } from '~/composables/utils/provenance'
 
 const route = useRoute()
 const router = useRouter()
@@ -198,6 +203,7 @@ const duration = computed(() => formatDurationMs(jobDurationMs(job.value, now.va
 
 const logLinks = computed(() => (job.value?.links || []).filter((link: any) => isLogLink(link)))
 const otherLinks = computed(() => (job.value?.links || []).filter((link: any) => !isLogLink(link)))
+const hasRunFolder = computed(() => !!jobRunFolder(job.value?.links))
 
 let timer: ReturnType<typeof setTimeout> | null = null
 let polls = 0
