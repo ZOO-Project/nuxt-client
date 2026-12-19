@@ -15,6 +15,8 @@
           flat
           round
           dense
+          :aria-label="t('Close')"
+          :data-help="t('Close the help.')"
           @click="emit('update:modelValue', false)"
         />
       </q-card-section>
@@ -40,6 +42,9 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const props = defineProps<{
   modelValue: boolean
   title: string
@@ -60,7 +65,7 @@ const emit = defineEmits<{
 }
 
 .dialog-header {
-  background: white;
+  background: var(--surface-bg, #fff);
   flex-shrink: 0;
 }
 
@@ -71,7 +76,7 @@ const emit = defineEmits<{
 }
 
 .dialog-footer {
-  background: white;
+  background: var(--surface-bg, #fff);
   flex-shrink: 0;
 }
 

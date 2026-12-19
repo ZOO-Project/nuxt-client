@@ -2,12 +2,15 @@
   <q-page>
     <p>Logout</p>
     <p>Are you sure you want to logout?</p>
-    <q-btn label="Yes" color="primary" @click="handleLogout"/>
-    <q-btn label="No" color="primary" to="/"/>
+    <q-btn label="Yes" color="primary" :data-help="t('Sign out now.')" @click="handleLogout"/>
+    <q-btn label="No" color="primary" to="/" :data-help="t('Stay signed in and go back to the home page.')"/>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const isProcessing = ref(false)
 const authStore = useAuthStore()
 const router = useRouter()
