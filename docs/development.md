@@ -50,7 +50,9 @@ components/
 composables/
   useOgcApiServer.ts   base URL resolution, auth headers, readiness, apiFetch()
   useJobsApi.ts        /jobs endpoints
-  utils/jobs.ts        pure helpers: statuses, durations, links, query params (unit tested)
+  useCatalogApi.ts     sorted, searched and paged job/process lists (/api/catalog, browser fallback)
+  utils/jobs.ts        pure helpers: statuses, durations, links, results (unit tested)
+  utils/catalogTable.ts  table state to sortby/limit/skip, fallback rule (unit tested)
   utils/ogcError.ts    normalisation of OGC API exceptions (unit tested)
   utils/auth.ts        token usability / session expiry checks (unit tested)
   utils/cwl.ts         CWL summary/validation (unit tested)
@@ -59,6 +61,11 @@ server/api/
   auth/[...].ts        @sidebase/nuxt-auth handler (OIDC provider, token refresh)
   token.get.ts         exposes the OIDC tokens of the session to the browser
   openapi.get.ts       bundles the server's OpenAPI document (external $ref) for Swagger UI
+  catalog/             jobs and processes lists sorted, searched and paged (docs/catalog-api.md)
+server/utils/
+  catalog.ts           reads a list page by page; sortby, q, queryables, schema documents
+                       (pure, also used by the browser; unit tested)
+  catalogUpstream.ts   allowed server and addresses, short cache, errors (unit tested)
 stores/auth.ts         Pinia store: isAuthenticated, user, token
 plugins/auth.js        hydrates the store from the session and /api/token
 i18n/locales/          en.json, fr.json (flat keys = English source strings)
@@ -83,6 +90,12 @@ tests/                 vitest unit tests
    `server/api/openapi.get.ts`) fetches it from the kernel (`NUXT_ZOO_INTERNAL_BASEURL`, then
    the public URL, then the origin of `SUBSCRIBERURL`) and bundles its external `$ref` with
    json-schema-ref-parser.
+6. The kernel cannot sort or search its lists yet. `/api/catalog/jobs` and
+   `/api/catalog/processes` read the whole list from the kernel in the same way, then apply
+   `sortby`, `q`, the queryables and `limit`/`skip`. They also serve the `/sortables` and
+   `/queryables` documents (see [catalog-api.md](catalog-api.md)). The jobs and processes
+   tables use them through `useCatalogApi()`, which reads the list in the browser with the same
+   functions when the UI server cannot reach the kernel.
 
 ## Authentication flow
 
